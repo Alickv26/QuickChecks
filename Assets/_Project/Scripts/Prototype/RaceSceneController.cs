@@ -187,6 +187,9 @@ namespace QuickChecks.Prototype
             var splineBuilder = trackGo.AddComponent<SplineTrackBuilder>();
             _trackData = splineBuilder.Build(_trackDef);
 
+            // Create the [TrailWalls] container for Trail Wall power-up barriers
+            _trailWallsContainer = new GameObject("[TrailWalls]").transform;
+
             // Compute track bounds from spline points for camera panning limits
             var pinchZoom = _cameraGo.GetComponent<QuickChecks.Input.PinchZoomInput>();
             if (pinchZoom != null && _trackDef.splinePoints != null && _trackDef.splinePoints.Length > 0)
@@ -259,6 +262,11 @@ namespace QuickChecks.Prototype
             SetField(pus, "kart", _kart);
             SetField(invInput, "powerUpSystem", pus);
             SetField(_cameraRig, "target", kartGo.transform);
+
+            // Wire Trail Wall state: player index + parent container + event subscription
+            _kart.SetPlayerIndex(0);
+            _kart.SetTrailWallParent(_trailWallsContainer);
+            _kart.OnTrailWallCreated += OnTrailWallCreated;
 
             // NOTE: PowerUpPickupNotifier is wired at the END of BuildHUD() (which runs
             // after BuildKart) via _powerUpNotifier.WatchKart(pus). Don't wire it here —
@@ -643,6 +651,12 @@ namespace QuickChecks.Prototype
 
         private UI.PowerUpPickupNotifier _powerUpNotifier;
 
+        // --- Trail Wall registry ---
+        // Maps creatorPlayerIndex → list of active walls created by that player.
+        // Walls are destroyed when the creator's NEXT turn ends (HasCreatorHadNextTurn=true).
+        private readonly System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<Racing.TrailWall>> _activeWalls = new();
+        private Transform _trailWallsContainer;
+
         private void BuildServices()
         {
             // Resolve race mode from GameFlowManager
@@ -825,9 +839,6 @@ namespace QuickChecks.Prototype
             Debug.Log($"[RaceScene] Turn started for player {playerIndex} ({playerName}).");
 
             // Enable the active player's SwipeDetector — BUT ONLY for human players.
-            // CPU players use CPUPlayer.TakeTurn() which fires the swipe event directly.
-            // If we enable the CPU's SwipeDetector, the human can swipe during the CPU's turn
-            // and accidentally move the CPU's kart.
             bool isHuman = !_turnManager.Players[playerIndex].isCPU;
             SetActiveSwipeDetector(isHuman ? playerIndex : -1);
 
@@ -852,11 +863,16 @@ namespace QuickChecks.Prototype
                 _turnBanner.ShowTurnBanner(playerIndex, playerName, _isMultiplayer);
             }
 
-            // Deactivate trail wall
-            var trail = _allKarts[playerIndex]?.GetComponent<KartTrail>();
-            if (trail != null && trail.IsTrailWallActive)
+            // --- Trail Wall lifetime: mark the creator's walls as "has had next turn" ---
+            // When this player's turn ends (HandleTurnEnd), walls with HasCreatorHadNextTurn=true
+            // will be destroyed. This prevents the wall from being destroyed on the same turn
+            // it was created.
+            if (_activeWalls.TryGetValue(playerIndex, out var walls))
             {
-                trail.DeactivateTrailWall();
+                foreach (var w in walls)
+                {
+                    if (w != null) w.HasCreatorHadNextTurn = true;
+                }
             }
         }
 
@@ -871,6 +887,38 @@ namespace QuickChecks.Prototype
             }
 
             SetActiveSwipeDetector(-1);
+
+            // --- Trail Wall lifetime: destroy walls that have survived a full round ---
+            // Walls where HasCreatorHadNextTurn=true (set when the creator's NEXT turn started)
+            // are now expired — the creator has had their turn AND it just ended.
+            if (_activeWalls.TryGetValue(playerIndex, out var walls))
+            {
+                for (int i = walls.Count - 1; i >= 0; i--)
+                {
+                    if (walls[i] != null && walls[i].HasCreatorHadNextTurn)
+                    {
+                        walls[i].DestroyWall();
+                        walls.RemoveAt(i);
+                        Debug.Log($"[RaceScene] Trail wall destroyed (creator P{playerIndex}'s next turn ended).");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Called when any kart creates a trail wall. Registers the wall in the active-walls
+        /// dictionary for lifetime tracking (destroyed when the creator's next turn ends).
+        /// </summary>
+        private void OnTrailWallCreated(Racing.TrailWall wall)
+        {
+            if (wall == null) return;
+            int idx = wall.CreatorPlayerIndex;
+            if (!_activeWalls.ContainsKey(idx))
+            {
+                _activeWalls[idx] = new System.Collections.Generic.List<Racing.TrailWall>();
+            }
+            _activeWalls[idx].Add(wall);
+            Debug.Log($"[RaceScene] Registered trail wall for P{idx} (total: {_activeWalls[idx].Count}).");
         }
 
         private void SetActiveSwipeDetector(int activeIndex)
@@ -1002,6 +1050,11 @@ namespace QuickChecks.Prototype
             kartGo.AddComponent<Racing.KartVisualFeedback>();
 
             _allKarts.Add(kart);
+
+            // Wire Trail Wall state: player index + parent container + event subscription
+            kart.SetPlayerIndex(playerIndex);
+            kart.SetTrailWallParent(_trailWallsContainer);
+            kart.OnTrailWallCreated += OnTrailWallCreated;
 
             // Add PowerUpSystem so this kart can collect power-ups (issue #9)
             var pus = kartGo.AddComponent<PowerUpSystem>();
@@ -1415,17 +1468,12 @@ namespace QuickChecks.Prototype
                         kartForHistory.GetComponent<Racing.KartStopHistory>()?.NotifySwipe();
                     }
 
-                    // Check trail wall pending
-                    var kart = _allKarts[playerIndex];
-                    if (kart != null && kart.ConsumeTrailWallPending())
-                    {
-                        var trail = kart.GetComponent<KartTrail>();
-                        if (trail != null)
-                        {
-                            trail.ActivateTrailWall();
-                            Debug.Log($"[RaceScene] Trail wall activated for player {playerIndex}.");
-                        }
-                    }
+                    // NOTE: Trail Wall creation is now handled entirely in KartController.
+                    // The old code here consumed the flag at swipe-START and called
+                    // trail.ActivateTrailWall() (visual-only, no collider). The new code
+                    // records the start position in KartController.OnSwipe, then creates the
+                    // wall (with LineRenderer + EdgeCollider2D) at swipe-END (stop transition)
+                    // via KartController.TryBuildTrailWall(). No code needed here.
                 }
                 else
                 {
@@ -1434,12 +1482,26 @@ namespace QuickChecks.Prototype
             }
         }
 
+        private bool _soloWasStopped = true;  // start as "stopped" so the first swipe doesn't trigger expiry
+
         private void OnSwipe(SwipeData swipe)
         {
             // Solo mode only
             _swipeCount++;
             // Notify the stop-history so it knows the next stop should be recorded (for BlackHole rewind)
             _kart?.GetComponent<Racing.KartStopHistory>()?.NotifySwipe();
+
+            // --- Trail Wall lifetime (Solo mode) ---
+            // Mark all of player 0's walls as "has had next turn" — they'll be destroyed
+            // when the kart stops (end of this "turn"). This mirrors the multiplayer flow
+            // where HandleTurnStart sets the flag.
+            if (_activeWalls.TryGetValue(0, out var walls))
+            {
+                foreach (var w in walls)
+                {
+                    if (w != null) w.HasCreatorHadNextTurn = true;
+                }
+            }
         }
 
         private void Update()
@@ -1488,6 +1550,31 @@ namespace QuickChecks.Prototype
                     }
                     return;
                 }
+            }
+
+            // --- Solo mode: Trail Wall expiry at stop transition ---
+            // In Solo mode there's no TurnManager — we detect the stop transition here
+            // and destroy walls where HasCreatorHadNextTurn=true (set on the last swipe).
+            if (!_isMultiplayer && _kart != null)
+            {
+                bool isStoppedNow = _kart.IsStopped;
+                if (!_soloWasStopped && isStoppedNow)
+                {
+                    // Kart just stopped — destroy expired walls
+                    if (_activeWalls.TryGetValue(0, out var soloWalls))
+                    {
+                        for (int i = soloWalls.Count - 1; i >= 0; i--)
+                        {
+                            if (soloWalls[i] != null && soloWalls[i].HasCreatorHadNextTurn)
+                            {
+                                soloWalls[i].DestroyWall();
+                                soloWalls.RemoveAt(i);
+                                Debug.Log("[RaceScene] Solo: trail wall destroyed (next stop reached).");
+                            }
+                        }
+                    }
+                }
+                _soloWasStopped = isStoppedNow;
             }
 
             // Multiplayer: detect when the CURRENT player's kart stops moving
@@ -1713,6 +1800,27 @@ namespace QuickChecks.Prototype
             _finished = false;
             _autoResetTimer = -1f;
             _swipeCount = 0;
+
+            // --- Trail Wall cleanup: destroy all active walls ---
+            foreach (var kvp in _activeWalls)
+            {
+                if (kvp.Value != null)
+                {
+                    foreach (var w in kvp.Value)
+                    {
+                        if (w != null) w.DestroyWall();
+                    }
+                    kvp.Value.Clear();
+                }
+            }
+            _activeWalls.Clear();
+
+            // Also clear any pending trail wall flags on all karts
+            foreach (var k in _allKarts)
+            {
+                if (k != null) k.SetTrailWallPending(false);
+            }
+            if (_kart != null) _kart.SetTrailWallPending(false);
 
             if (_isMultiplayer)
             {

@@ -158,6 +158,13 @@ namespace QuickChecks.Racing
             currentVelocity = worldDir * impulse;
             isStopped = false;
 
+            // If Trail Wall is pending, record the start position for wall creation at stop.
+            if (_trailWallPending)
+            {
+                _trailWallStartPos = _rb.position;
+                _trailWallStartRecorded = true;
+            }
+
             Debug.Log($"[Kart] Impulse applied: vel={currentVelocity}, mag={currentVelocity.magnitude:F0} " +
                       $"(impulse={impulse:F0}, mult={stats.impulseMultiplier}, maxSpeed={stats.maxSpeed})");
         }
@@ -207,6 +214,11 @@ namespace QuickChecks.Racing
                     ClearBoost();
                     ClearBounce();
                 }
+
+                // --- Trail Wall creation ---
+                // If the player used Trail Wall before this swipe, build the wall now
+                // (from swipe-start → current stop position).
+                TryBuildTrailWall();
             }
             else
             {
@@ -290,6 +302,9 @@ namespace QuickChecks.Racing
                 ClearBoost();
                 ClearBounce();
             }
+
+            // --- Trail Wall creation (wall-stop path) ---
+            TryBuildTrailWall();
 
             // Determine if this is a track boundary (Inner/Outer) or an obstacle wall.
             // We only show "BUMP!" visual feedback for obstacle walls, not track boundaries.
@@ -541,6 +556,70 @@ namespace QuickChecks.Racing
                 return true;
             }
             return false;
+        }
+
+        // --- Trail Wall creation state ---
+        // Records the kart's world position at swipe-start so we can build a wall from
+        // swipe-start → swipe-end when the kart stops.
+        private Vector2 _trailWallStartPos;
+        private bool _trailWallStartRecorded = false;
+        // Parent Transform for wall GameObjects (set by RaceSceneController).
+        private Transform _trailWallParent;
+        public void SetTrailWallParent(Transform parent) { _trailWallParent = parent; }
+
+        // Player index of this kart (used for wall creator exclusion + lifetime tracking).
+        private int _playerIndex = 0;
+        public int PlayerIndex => _playerIndex;
+        public void SetPlayerIndex(int idx) { _playerIndex = idx; }
+
+        /// <summary>Fires when a trail wall is created. RaceSceneController subscribes to
+        /// register the wall for lifetime tracking.</summary>
+        public event System.Action<TrailWall> OnTrailWallCreated;
+
+        /// <summary>
+        /// Called from both stop-transition paths (FixedUpdate friction + OnCollisionEnter2D wall).
+        /// If TrailWall was pending + we recorded a start position, creates a wall from
+        /// swipe-start → current position. Refunds the flag if the wall would be zero-length.
+        /// </summary>
+        private void TryBuildTrailWall()
+        {
+            if (!_trailWallStartRecorded) return;
+            _trailWallStartRecorded = false;
+
+            // Consume the pending flag — if it wasn't set (e.g., player didn't Use TrailWall),
+            // bail out.
+            if (!ConsumeTrailWallPending()) return;
+
+            Vector2 endPos = _rb.position;
+            float sqrLen = (endPos - _trailWallStartPos).sqrMagnitude;
+
+            // Zero-length wall (< 0.2 units) — refund the flag so the player can try again
+            if (sqrLen < 0.04f)
+            {
+                Debug.LogWarning("[Kart] Trail Wall: zero-length wall (kart didn't move). Refunding.");
+                SetTrailWallPending(true);
+                return;
+            }
+
+            // Create the wall
+            Transform parent = _trailWallParent != null ? _trailWallParent : transform.root;
+            var creatorCollider = GetComponent<Collider2D>();
+            var wall = TrailWall.Create(_trailWallStartPos, endPos, _playerIndex, parent, creatorCollider);
+
+            Debug.Log($"[Kart] Trail Wall created: P{_playerIndex} " +
+                      $"({_trailWallStartPos.x:F1},{_trailWallStartPos.y:F1}) → ({endPos.x:F1},{endPos.y:F1}) " +
+                      $"len={Mathf.Sqrt(sqrLen):F1}u.");
+
+            // Particle burst at midpoint for visual feedback
+            if (JuiceManager.Instance != null)
+            {
+                Vector2 mid = (_trailWallStartPos + endPos) * 0.5f;
+                JuiceManager.Instance.Burst(mid, new Color(1f, 0.42f, 0.79f), 8, 3f, 0.3f);
+            }
+
+            // Fire event so RaceSceneController can register the wall for lifetime tracking
+            try { OnTrailWallCreated?.Invoke(wall); }
+            catch (System.Exception ex) { Debug.LogError($"[Kart] OnTrailWallCreated subscriber threw: {ex.Message}"); }
         }
         // Gravel mode: high friction + reduced swipe impulse
         private bool _inGravel = false;
