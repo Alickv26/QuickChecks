@@ -139,41 +139,43 @@ namespace QuickChecks.UI
 
             for (int i = 0; i < _cards.Length; i++)
             {
-                var dotGo = new GameObject($"Dot_{i}");
-                dotGo.transform.SetParent(dotsContainer, false);
+                // Wrapper: sized to fit dot + label, reported to parent HLG
+                var wrapperGo = new GameObject($"Dot_{i}");
+                wrapperGo.transform.SetParent(dotsContainer, false);
+                var wrapperLayout = wrapperGo.AddComponent<LayoutElement>();
+                wrapperLayout.preferredWidth = 160;  // wide enough for longest label ("Local PvP")
+                wrapperLayout.preferredHeight = 100;  // dot 48 + spacing 8 + label 44
+                wrapperLayout.flexibleWidth = 0;
 
-                // Dot circle (much bigger — was 28x28, now 48x48 so it's a real visual indicator)
+                // VLG stacks dot image + label vertically inside the wrapper
+                var vlg = wrapperGo.AddComponent<VerticalLayoutGroup>();
+                vlg.spacing = 8;
+                vlg.childAlignment = TextAnchor.MiddleCenter;
+                vlg.childControlWidth = false;
+                vlg.childControlHeight = false;
+                vlg.childForceExpandWidth = false;
+                vlg.childForceExpandHeight = false;
+
+                // Dot circle (child of wrapper, NOT the wrapper itself)
+                var dotGo = new GameObject("DotImage");
+                dotGo.transform.SetParent(wrapperGo.transform, false);
                 var dotImg = dotGo.AddComponent<Image>();
                 dotImg.raycastTarget = false;
-                var dotLayout = dotGo.AddComponent<LayoutElement>();
-                dotLayout.preferredWidth = 48;
-                dotLayout.preferredHeight = 48;
-                dotLayout.flexibleWidth = 0;
+                var dotRect = dotGo.GetComponent<RectTransform>();
+                dotRect.sizeDelta = new Vector2(48, 48);
 
-                // Label below the dot (much bigger — was 32, now 40)
+                // Label below the dot
                 var labelGo = new GameObject("Label");
-                labelGo.transform.SetParent(dotGo.transform, false);
+                labelGo.transform.SetParent(wrapperGo.transform, false);
                 var label = labelGo.AddComponent<TextMeshProUGUI>();
                 label.text = _cards[i].dotLabel;
-                label.fontSize = 40;
+                label.fontSize = 32;
                 label.fontStyle = FontStyles.Bold;
                 label.alignment = TextAlignmentOptions.Center;
                 label.color = new Color(0.7f, 0.7f, 0.7f, 0.9f);
                 label.raycastTarget = false;
                 var labelRect = labelGo.GetComponent<RectTransform>();
-                labelRect.anchorMin = new Vector2(0.5f, 0);
-                labelRect.anchorMax = new Vector2(0.5f, 0);
-                labelRect.pivot = new Vector2(0.5f, 1);
-                labelRect.anchoredPosition = new Vector2(0, -10);
-                labelRect.sizeDelta = new Vector2(200, 44);
-
-                // Add a vertical layout so the dot + label stack
-                var vlg = dotGo.AddComponent<VerticalLayoutGroup>();
-                vlg.spacing = 10;
-                vlg.childAlignment = TextAnchor.MiddleCenter;
-                vlg.childControlWidth = false;
-                vlg.childControlHeight = false;
-                vlg.padding = new RectOffset(8, 8, 0, 44);
+                labelRect.sizeDelta = new Vector2(160, 36);
             }
             UpdateDots();
         }
@@ -183,25 +185,22 @@ namespace QuickChecks.UI
             if (dotsContainer == null) return;
             for (int i = 0; i < dotsContainer.childCount && i < _cards.Length; i++)
             {
+                // The dot Image is now a CHILD of the wrapper (called "DotImage")
                 var dotTransform = dotsContainer.GetChild(i);
-                var dotImg = dotTransform.GetComponent<Image>();
+                var dotImg = dotTransform.Find("DotImage")?.GetComponent<Image>();
                 if (dotImg != null)
                 {
                     dotImg.color = i == _currentIdx
                         ? new Color(0.247f, 0.878f, 0.760f, 1f)   // cyan active
                         : new Color(0.4f, 0.4f, 0.4f, 0.4f);       // dim inactive
                 }
-                // Also color the label
-                var label = dotTransform.Find("Label");
+                // Color the label
+                var label = dotTransform.Find("Label")?.GetComponent<TextMeshProUGUI>();
                 if (label != null)
                 {
-                    var labelT = label.GetComponent<TextMeshProUGUI>();
-                    if (labelT != null)
-                    {
-                        labelT.color = i == _currentIdx
-                            ? new Color(0.247f, 0.878f, 0.760f, 1f)
-                            : new Color(0.7f, 0.7f, 0.7f, 0.9f);
-                    }
+                    label.color = i == _currentIdx
+                        ? new Color(0.247f, 0.878f, 0.760f, 1f)
+                        : new Color(0.7f, 0.7f, 0.7f, 0.9f);
                 }
             }
         }
@@ -218,7 +217,8 @@ namespace QuickChecks.UI
             // Card background
             if (cardBackground != null)
             {
-                float alpha = c.isLocked ? 0.35f : 0.12f;
+                // Increased alpha from 0.08/0.35 to 0.15/0.40 — old values were nearly invisible
+                float alpha = c.isLocked ? 0.40f : 0.15f;
                 cardBackground.color = new Color(c.color.r, c.color.g, c.color.b, alpha);
             }
 
@@ -360,6 +360,21 @@ namespace QuickChecks.UI
             // Clear existing sub-option buttons
             for (int i = subOptionContainer.childCount - 1; i >= 0; i--)
                 Destroy(subOptionContainer.GetChild(i).gameObject);
+
+            // Add title text at the top of the panel
+            var titleGo = new GameObject("SubOptionTitle");
+            titleGo.transform.SetParent(subOptionContainer, false);
+            var titleText = titleGo.AddComponent<TextMeshProUGUI>();
+            titleText.text = title;
+            titleText.fontSize = 36;
+            titleText.fontStyle = FontStyles.Bold;
+            titleText.alignment = TextAlignmentOptions.Center;
+            titleText.color = Phase2UiPalette.AccentCyan;
+            titleText.raycastTarget = false;
+            var titleRect = titleGo.GetComponent<RectTransform>();
+            titleRect.sizeDelta = new Vector2(0, 50);
+            var titleLayout = titleGo.AddComponent<LayoutElement>();
+            titleLayout.preferredHeight = 50;
 
             // Build sub-option buttons
             foreach (var opt in options)

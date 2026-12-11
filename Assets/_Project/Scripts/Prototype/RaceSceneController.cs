@@ -355,7 +355,7 @@ namespace QuickChecks.Prototype
             resetRect.anchorMax = new Vector2(1, 1);
             resetRect.pivot = new Vector2(1, 1);
             resetRect.anchoredPosition = new Vector2(-40, -40);
-            resetRect.sizeDelta = new Vector2(250, 100);
+            resetRect.sizeDelta = new Vector2(250, 90);  // Matched Back button height for consistency
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(resetGo.transform, false);
@@ -411,7 +411,7 @@ namespace QuickChecks.Prototype
             backBtnRect.anchorMax = new Vector2(1, 1);
             backBtnRect.pivot = new Vector2(1, 1);
             backBtnRect.anchoredPosition = new Vector2(-40, -160);  // Below reset button
-            backBtnRect.sizeDelta = new Vector2(250, 80);
+            backBtnRect.sizeDelta = new Vector2(250, 90);  // Matched RESET button height for consistency
 
             var backLabelGo = new GameObject("Label");
             backLabelGo.transform.SetParent(backBtnGo.transform, false);
@@ -610,13 +610,14 @@ namespace QuickChecks.Prototype
         /// </summary>
         private void BuildPowerUpInventoryUI(Transform canvasTransform)
         {
-            // Active effect label (above the slot row)
+            // Active effect label (above the slot row — moved from y=0.18 to y=0.11 so it's
+            // visually connected to the slot row at y=0.04, was 200px gap before)
             var activeLabelGo = new GameObject("PowerUpActiveEffectLabel");
             activeLabelGo.transform.SetParent(canvasTransform, false);
             activeLabelGo.AddComponent<RectTransform>();
             var activeLabelRect = activeLabelGo.GetComponent<RectTransform>();
-            activeLabelRect.anchorMin = new Vector2(0.5f, 0.18f);
-            activeLabelRect.anchorMax = new Vector2(0.5f, 0.18f);
+            activeLabelRect.anchorMin = new Vector2(0.5f, 0.11f);
+            activeLabelRect.anchorMax = new Vector2(0.5f, 0.11f);
             activeLabelRect.pivot = new Vector2(0.5f, 0.5f);
             activeLabelRect.sizeDelta = new Vector2(500, 36);
             var activeLabel = activeLabelGo.AddComponent<TMPro.TextMeshProUGUI>();

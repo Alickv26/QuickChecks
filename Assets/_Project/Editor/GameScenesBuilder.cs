@@ -1471,17 +1471,15 @@ namespace QuickChecks.Editor
             var detailCardVlg = detailCardGo.AddComponent<VerticalLayoutGroup>();
             detailCardVlg.spacing = 14;
             // Top padding leaves room for the close (X) button which sits in the top-right corner.
-            // Without this, the name text would render behind the close button.
             detailCardVlg.padding = new RectOffset(40, 40, 96, 32);
-            detailCardVlg.childAlignment = TextAnchor.UpperCenter;
+            detailCardVlg.childAlignment = TextAnchor.MiddleCenter;  // Center content vertically
             detailCardVlg.childControlWidth = true;
             detailCardVlg.childControlHeight = false;
             detailCardVlg.childForceExpandWidth = true;
             detailCardVlg.childForceExpandHeight = false;
-            // Add a ContentSizeFitter so the card shrinks to fit content if shorter than
-            // the available anchored space (avoids excessive empty space on tall screens).
+            // ContentSizeFitter: shrink the card to fit content (was Unconstrained — left 780px empty)
             var detailCardCsf = detailCardGo.AddComponent<ContentSizeFitter>();
-            detailCardCsf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;  // anchored, not fit
+            detailCardCsf.verticalFit = ContentSizeFitter.FitMode.MinSize;
             detailCardCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
 
             // Wrap the card content in a ScrollRect so if content exceeds available height
@@ -1560,6 +1558,9 @@ namespace QuickChecks.Editor
             detailDescText.enableWordWrapping = true;
             var detailDescLayout = detailDescText.gameObject.AddComponent<LayoutElement>();
             detailDescLayout.preferredHeight = 70;
+            // ContentSizeFitter lets the text grow if it wraps to 3+ lines (was clipped before)
+            var descCsf = detailDescText.gameObject.AddComponent<ContentSizeFitter>();
+            descCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             // Playstyle summary (cyan accent, mid-card)
             var detailPlaystyleText = Phase2UiPalette.CreateText("DetailPlaystyle", "", 22,
@@ -1573,6 +1574,9 @@ namespace QuickChecks.Editor
             detailPlaystyleText.enableWordWrapping = true;
             var detailPlaystyleLayout = detailPlaystyleText.gameObject.AddComponent<LayoutElement>();
             detailPlaystyleLayout.preferredHeight = 36;
+            // ContentSizeFitter lets the text grow if the playstyle summary wraps to 2+ lines
+            var playstyleCsf = detailPlaystyleText.gameObject.AddComponent<ContentSizeFitter>();
+            playstyleCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             // Stats container (below playstyle, holds one row per stat).
             // Use ONLY ContentSizeFitter (PreferredSize) — no fixed preferredHeight (was 320,

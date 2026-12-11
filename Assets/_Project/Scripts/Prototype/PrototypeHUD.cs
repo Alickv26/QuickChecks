@@ -122,7 +122,7 @@ namespace QuickChecks.Prototype
                     : $"{_finishSwipes} (par +{deltaVsPar})";
 
                 string bestStr = _isNewBest
-                    ? $"*** NEW FASTEST LAP! ***\n{_newBestSwipes} swipes in {_newBestTimeMs / 1000f:F2}s\nGhost updated!"
+                    ? $"*** NEW BEST! ***\n{_newBestSwipes} swipes in {_newBestTimeMs / 1000f:F2}s"
                     : $"Best: {bestSwipes} swipes / {bestTime / 1000f:F2}s\n(+{_finishSwipes - bestSwipes} vs best)";
 
                 return
@@ -135,28 +135,16 @@ namespace QuickChecks.Prototype
 
             if (kart == null) return "";
 
-            float speed = kart.Velocity.magnitude;
             int currentSwipes = raceStarter != null ? raceStarter.SwipeCount : 0;
             int currentPar = raceStarter != null ? raceStarter.ParSwipes : 0;
-            int currentBest = raceStarter?.SoloGhost?.BestGhost?.swipeCount ?? 0;
-            bool hasGhost = raceStarter?.SoloGhost?.HasBestRun ?? false;
-
-            string ghostStr = hasGhost
-                ? $"Ghost active ({currentBest} swipes)"
-                : "No ghost - finish a lap";
 
             string lapStr = _totalLaps > 1
-                ? $"Lap: {_currentLap + 1}/{_totalLaps}\n"
+                ? $"Lap {_currentLap + 1}/{_totalLaps}  -  "
                 : "";
 
             return
-                "QuickChecks Prototype\n\n" +
                 lapStr +
-                $"Swipes: {currentSwipes} / par {currentPar}\n" +
-                $"Velocity: {speed:F0} u/s\n" +
-                $"Stopped: {kart.IsStopped}   Off-track: {kart.IsOffTrack}\n\n" +
-                $"{ghostStr}\n\n" +
-                "Flick to move - Pinch to zoom";
+                $"Swipes: {currentSwipes} / par {currentPar}";
         }
 
         private void UpdatePowerUpDisplay()
