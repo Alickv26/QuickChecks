@@ -18,7 +18,7 @@ MonoBehaviour:
   previewImage: {fileID: 0}
   splinePoints:
   - {x: -18, y: 0}
-  - {x: -16, y: 4}
+  - {x: -18, y: 4}
   - {x: -12, y: 8}
   - {x: -6, y: 9}
   - {x: 0, y: 8}

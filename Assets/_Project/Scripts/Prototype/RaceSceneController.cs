@@ -210,9 +210,15 @@ namespace QuickChecks.Prototype
             }
 
             Vector2 spawnPos = BezierSpline.EvaluateSpline(_trackDef.splinePoints, 0f, _trackDef.isClosedLoop);
-            Vector2 spawnTangent = BezierSpline.EvaluateSplineTangent(_trackDef.splinePoints, 0f, _trackDef.isClosedLoop);
+            // Use the END tangent (the direction the kart was traveling when it crossed the
+            // finish line on the previous lap) to place the kart "behind" the start line.
+            // The old code used the START tangent, which on kinked-seam tracks points in a
+            // different direction — placing the kart in the twisted mesh region at the seam.
+            // On a closed loop, the end tangent at t≈0.999 is the direction of travel arriving
+            // at the start line, which is the correct "backwards" direction for spawn placement.
+            Vector2 endTangent = BezierSpline.EvaluateSplineTangent(_trackDef.splinePoints, 0.999f, _trackDef.isClosedLoop);
             // Place player 0 at the start line, slightly behind it (so the first swipe crosses the finish)
-            _runtimeKartSpawn = spawnPos - spawnTangent.normalized * 1f;
+            _runtimeKartSpawn = spawnPos - endTangent.normalized * 1f;
         }
 
         private void BuildKart()
@@ -973,8 +979,15 @@ namespace QuickChecks.Prototype
             Vector2 startPos = BezierSpline.EvaluateSpline(_trackDef.splinePoints, 0f, _trackDef.isClosedLoop);
             Vector2 startTangent = BezierSpline.EvaluateSplineTangent(_trackDef.splinePoints, 0f, _trackDef.isClosedLoop);
             Vector2 normal = new Vector2(-startTangent.y, startTangent.x).normalized;
-            // Alternate left/right of center, spacing 2 units apart
-            float sideOffset = (playerIndex % 2 == 0 ? 1f : -1f) * ((playerIndex + 1) / 2) * 2f;
+            // Alternate left/right of center, spacing scaled by trackWidth so karts stay on track.
+            // Old code used hardcoded ±2 and ±4 — on narrow tracks (width 3.5, halfWidth 1.75)
+            // Player 1 at ±2 was already off-track, and Player 3 at ±4 was way off.
+            // Scale by trackWidth/6.0 so the widest track (6.0) keeps the original ±2/±4 spacing
+            // and narrower tracks shrink proportionally.
+            float trackScale = (_trackDef != null && _trackDef.trackWidth > 0f)
+                ? _trackDef.trackWidth / 6.0f
+                : 1f;
+            float sideOffset = (playerIndex % 2 == 0 ? 1f : -1f) * ((playerIndex + 1) / 2) * 2f * trackScale;
             // Place slightly behind the start line (in the direction opposite to the tangent)
             Vector3 spawnPos = startPos + normal * sideOffset - (Vector2)(startTangent.normalized * 1.5f);
 

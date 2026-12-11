@@ -154,7 +154,7 @@ TRACKS = [
         "maxSwipeCap":     -1,
         "unlockTimeOnPreviousTrack": 55.0,
         "splinePoints": [
-            (-18, 0), (-16, 4), (-12, 8), (-6, 9),
+            (-18, 0), (-18, 4), (-12, 8), (-6, 9),  # Fixed: p1 aligned for smooth seam
             (0, 8), (4, 10), (8, 8),
             (12, 6), (14, 2), (13, -3),
             (11, -7), (6, -9), (0, -10),
@@ -228,7 +228,7 @@ TRACKS = [
         "maxSwipeCap":     -1,
         "unlockTimeOnPreviousTrack": 90.0,
         "splinePoints": [
-            (-18, 8), (-12, 9), (-6, 10), (0, 10),
+            (-15, 8), (-12, 9), (-6, 10), (0, 10),  # Fixed: moved start to avoid self-overlap
             (6, 10), (10, 9), (12, 6), (10, 3),
             (8, 0), (8, -4), (10, -7),
             (12, -10), (8, -11), (4, -10),
@@ -245,10 +245,10 @@ TRACKS = [
         ],
         "obstacleSpawns": [
             {"type": "Gravel",    "t": 0.20, "lateralOffset": 0.0,  "size": (7.0, 3.0), "teleportDistance": 0.0},
-            {"type": "BlackHole", "t": 0.28, "lateralOffset": 1.5,  "size": (1.0, 1.0), "teleportDistance": 10.0},
+            {"type": "BlackHole", "t": 0.28, "lateralOffset": 1.0,  "size": (1.0, 1.0), "teleportDistance": 10.0},  # Fixed: was 1.5 — off-track
             {"type": "Wall",      "t": 0.45, "lateralOffset": 1.0,  "size": (1.2, 1.2), "teleportDistance": 0.0},
             {"type": "Gravel",    "t": 0.50, "lateralOffset": 0.0,  "size": (8.0, 3.5), "teleportDistance": 0.0},
-            {"type": "BlackHole", "t": 0.75, "lateralOffset": -1.5, "size": (1.0, 1.0), "teleportDistance": 10.0},
+            {"type": "BlackHole", "t": 0.75, "lateralOffset": -1.0,  "size": (1.0, 1.0), "teleportDistance": 10.0},  # Fixed: was -1.5 — off-track
         ],
         "trackColor":      (0.106, 0.165, 0.165, 1.0),
         "borderColor":     (1.0, 0.42, 0.42, 1.0),
@@ -317,7 +317,7 @@ TRACKS = [
             (-4, -10), (0, -10), (4, -10), (8, -10),
             (12, -9), (14, -5), (15, 0),
             (16, 5), (18, 9), (20, 12),
-            (16, 14), (8, 15), (-2, 15), (-12, 14), (-20, 12), (-22, 8), (-22, 4),
+            (16, 14), (8, 15), (-2, 15), (-12, 14), (-20, 12), (-24, 2), (-26, -1),  # Fixed: aligned seam
         ],
         "powerUpSpawns": [
             {"t": 0.05, "lateralOffset": 0.0, "powerUp": "boost",       "oneTimeUse": False},
@@ -330,9 +330,9 @@ TRACKS = [
         "obstacleSpawns": [
             {"type": "Wall",      "t": 0.08, "lateralOffset": 1.0,  "size": (1.0, 1.0), "teleportDistance": 0.0},
             {"type": "BlackHole", "t": 0.20, "lateralOffset": 0.0,  "size": (1.0, 1.0), "teleportDistance": 10.0},
-            {"type": "Gravel",    "t": 0.28, "lateralOffset": 0.0,  "size": (8.0, 3.5), "teleportDistance": 0.0},
+            {"type": "Gravel",    "t": 0.28, "lateralOffset": 0.0,  "size": (8.0, 2.5), "teleportDistance": 0.0},  # Fixed: was 3.5 — spanned track
             {"type": "Wall",      "t": 0.42, "lateralOffset": -1.0, "size": (1.0, 1.0), "teleportDistance": 0.0},
-            {"type": "Gravel",    "t": 0.50, "lateralOffset": 0.0,  "size": (7.0, 3.5), "teleportDistance": 0.0},
+            {"type": "Gravel",    "t": 0.50, "lateralOffset": 0.0,  "size": (7.0, 2.5), "teleportDistance": 0.0},  # Fixed: was 3.5 — spanned track
             {"type": "Wall",      "t": 0.65, "lateralOffset": 1.0,  "size": (1.0, 1.0), "teleportDistance": 0.0},
             {"type": "BlackHole", "t": 0.80, "lateralOffset": 0.0,  "size": (1.0, 1.0), "teleportDistance": 12.0},
         ],
@@ -381,13 +381,13 @@ TRACKS = [
         "obstacleSpawns": [
             {"type": "Wall",      "t": 0.06, "lateralOffset": 1.0,  "size": (1.0, 1.0), "teleportDistance": 0.0},
             {"type": "BlackHole", "t": 0.12, "lateralOffset": 0.0,  "size": (1.0, 1.0), "teleportDistance": 12.0},
-            {"type": "Gravel",    "t": 0.20, "lateralOffset": 0.0,  "size": (9.0, 4.0), "teleportDistance": 0.0},
+            {"type": "Gravel",    "t": 0.20, "lateralOffset": 0.0,  "size": (9.0, 2.5), "teleportDistance": 0.0},  # Fixed: was 4.0 — spanned track
             {"type": "Wall",      "t": 0.28, "lateralOffset": -1.0, "size": (1.0, 1.0), "teleportDistance": 0.0},
             {"type": "BlackHole", "t": 0.35, "lateralOffset": 0.0,  "size": (1.0, 1.0), "teleportDistance": 10.0},
-            {"type": "Gravel",    "t": 0.42, "lateralOffset": 0.0,  "size": (9.0, 4.0), "teleportDistance": 0.0},
+            {"type": "Gravel",    "t": 0.42, "lateralOffset": 0.0,  "size": (9.0, 2.5), "teleportDistance": 0.0},  # Fixed: was 4.0 — spanned track
             {"type": "Wall",      "t": 0.60, "lateralOffset": 1.0,  "size": (1.0, 1.0), "teleportDistance": 0.0},
             {"type": "BlackHole", "t": 0.75, "lateralOffset": 0.0,  "size": (1.0, 1.0), "teleportDistance": 10.0},
-            {"type": "Gravel",    "t": 0.95, "lateralOffset": 0.0,  "size": (9.0, 4.0), "teleportDistance": 0.0},
+            {"type": "Gravel",    "t": 0.95, "lateralOffset": 0.0,  "size": (9.0, 2.5), "teleportDistance": 0.0},  # Fixed: was 4.0 — spanned track
         ],
         "trackColor":      (0.106, 0.165, 0.165, 1.0),
         "borderColor":     (1.0, 0.82, 0.4, 1.0),
@@ -403,6 +403,18 @@ TRACKS = [
 def new_guid() -> str:
     """Generate a fresh 32-char lowercase hex GUID (Unity's preferred format)."""
     return uuid.uuid4().hex
+
+
+def existing_or_new_guid(meta_path: str) -> str:
+    """Read existing GUID from .meta file if it exists, otherwise generate a new one.
+    This makes the script idempotent — re-running it preserves all GUIDs so cross-asset
+    references (scenes, prefabs, TrackLibrary) stay valid."""
+    if os.path.exists(meta_path):
+        with open(meta_path) as f:
+            for line in f:
+                if line.startswith("guid:"):
+                    return line.split(":", 1)[1].strip()
+    return new_guid()
 
 
 def fmt(v) -> str:
@@ -696,10 +708,10 @@ def main():
     powerup_guid_map = {}  # key (e.g. "boost") -> GUID
     for pu in POWERUPS:
         key, file_name = pu[0], pu[1]
-        g = new_guid()
-        powerup_guid_map[key] = g
         asset_path = os.path.join(POWERUPS_OUT_DIR, f"{file_name}.asset")
         meta_path = os.path.join(POWERUPS_OUT_DIR, f"{file_name}.asset.meta")
+        g = existing_or_new_guid(meta_path)
+        powerup_guid_map[key] = g
         write_powerup_asset(asset_path, pu)
         write_meta(meta_path, g)
         print(f"  [powerup] {file_name}.asset  guid={g}")
@@ -714,7 +726,7 @@ def main():
         validate_spline(track["splinePoints"], track["trackId"])
         length = approximate_length(track["splinePoints"], closed=True)
         seg_count = segment_count(len(track["splinePoints"]), closed_loop=True)
-        g = new_guid()
+        g = existing_or_new_guid(os.path.join(TRACKS_OUT_DIR, f"{track['fileName']}.asset.meta"))
         track_guids.append(g)
         asset_path = os.path.join(TRACKS_OUT_DIR, f"{track['fileName']}.asset")
         meta_path = os.path.join(TRACKS_OUT_DIR, f"{track['fileName']}.asset.meta")
@@ -729,7 +741,7 @@ def main():
     print("=" * 70)
     print("Generating TrackLibrary asset")
     print("=" * 70)
-    lib_guid = new_guid()
+    lib_guid = existing_or_new_guid(os.path.join(TRACKS_OUT_DIR, "TrackLibrary.asset.meta"))
     lib_path = os.path.join(TRACKS_OUT_DIR, "TrackLibrary.asset")
     lib_meta_path = os.path.join(TRACKS_OUT_DIR, "TrackLibrary.asset.meta")
     write_track_library(lib_path, track_guids)

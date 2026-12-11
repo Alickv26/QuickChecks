@@ -196,16 +196,20 @@ namespace QuickChecks.Track
 
             // For each consecutive pair of points on each boundary, create a thin BoxCollider2D.
             // This forms a chain of colliders that approximates the curve.
+            // CRITICAL: the loop must WRAP to close the gap at the start/finish seam.
+            // The old code used `boundarySegmentCount - 1` which left a gap between the last
+            // segment and the first — karts could escape the track at the start/finish line.
             float colliderThickness = 0.2f;
 
-            for (int i = 0; i < boundarySegmentCount - 1; i++)
+            for (int i = 0; i < boundarySegmentCount; i++)
             {
+                int next = (i + 1) % boundarySegmentCount;
                 // Inner boundary (left)
                 CreateBoundarySegment(innerGo.transform, $"Inner_{i}",
-                    leftBoundary[i], leftBoundary[i + 1], colliderThickness, borderColor);
+                    leftBoundary[i], leftBoundary[next], colliderThickness, borderColor);
                 // Outer boundary (right)
                 CreateBoundarySegment(outerGo.transform, $"Outer_{i}",
-                    rightBoundary[i], rightBoundary[i + 1], colliderThickness, borderColor);
+                    rightBoundary[i], rightBoundary[next], colliderThickness, borderColor);
             }
         }
 

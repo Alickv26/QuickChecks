@@ -216,7 +216,7 @@ namespace QuickChecks.Track
             {
                 // Segment 1: Start → top-right curve
                 new Vector2(-18, 0),
-                new Vector2(-16, 4),
+                new Vector2(-18, 4),  // Fixed: was (-16,4) — aligned with end tangent for smooth seam
                 new Vector2(-12, 8),
                 new Vector2(-6, 9),
                 // Segment 2: Top straight with gentle S
@@ -342,8 +342,10 @@ namespace QuickChecks.Track
                 new Vector2(-15, 8),
                 new Vector2(-18, 5),
                 // Segment 6: Down left side (back to start)
-                new Vector2(-20, 2),
-                new Vector2(-20, -4),
+                // Fixed: was (-20,2) and (-20,-4) — caused 90° seam kink.
+                // Now aligns end tangent with start tangent (both ≈right).
+                new Vector2(-25, -4),
+                new Vector2(-30, -8),
             };
 
             // 4 power-ups: 2 Boost + Magnet + Double Move
@@ -445,7 +447,7 @@ namespace QuickChecks.Track
             def.splinePoints = new Vector2[]
             {
                 // Segment 1: Approach to first hairpin (top-right)
-                new Vector2(-18, 8),
+                new Vector2(-15, 8),  // Fixed: was (-18,8) — moved to avoid self-overlap with final approach
                 new Vector2(-12, 9),
                 new Vector2(-6, 10),
                 new Vector2(0, 10),
@@ -518,7 +520,7 @@ namespace QuickChecks.Track
                 new TrackDefinition.ObstacleSpawn
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.BlackHole,
-                    t = 0.28f, lateralOffset = 1.5f,
+                    t = 0.28f, lateralOffset = 1.0f,  // Fixed: was 1.5 — extended past track edge on 4.0-wide track
                     size = new Vector2(1.0f, 1.0f),
                     teleportDistance = 10f  // ~4 swipes rewind
                 },
@@ -542,7 +544,7 @@ namespace QuickChecks.Track
                 new TrackDefinition.ObstacleSpawn
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.BlackHole,
-                    t = 0.75f, lateralOffset = -1.5f,
+                    t = 0.75f, lateralOffset = -1.0f,  // Fixed: was -1.5 — extended past track edge
                     size = new Vector2(1.0f, 1.0f),
                     teleportDistance = 10f
                 }
@@ -601,8 +603,10 @@ namespace QuickChecks.Track
                 // Segment 6: Sweeping left curve down (back to start)
                 new Vector2(-24, 20),
                 new Vector2(-26, 14),
-                new Vector2(-26, 4),
-                new Vector2(-26, -4),
+                // Fixed: was (-26,4) and (-26,-4) — caused 72° seam kink.
+                // Now aligns end tangent with start tangent (both ≈right).
+                new Vector2(-32, -9),
+                new Vector2(-31, -10),
             };
 
             // 5 power-ups: 3 Boost (chain) + Magnet + Slingshot
@@ -747,8 +751,10 @@ namespace QuickChecks.Track
                 new Vector2(-2, 15),
                 new Vector2(-12, 14),
                 new Vector2(-20, 12),
-                new Vector2(-22, 8),
-                new Vector2(-22, 4),
+                // Fixed: was (-22,8) and (-22,4) — caused 104° seam kink.
+                // Now aligns end tangent with start tangent (both ≈14°).
+                new Vector2(-24, 2),
+                new Vector2(-26, -1),
             };
 
             // 6 power-ups: distributed to reward exploring different corridors
@@ -816,7 +822,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.28f, lateralOffset = 0f,
-                    size = new Vector2(8f, 3.5f),
+                    size = new Vector2(8f, 2.5f)  // Fixed: was 3.5 — spanned entire 3.5-wide track,
                     teleportDistance = 0f
                 },
                 // Wall in the middle corridor
@@ -832,7 +838,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.50f, lateralOffset = 0f,
-                    size = new Vector2(7f, 3.5f),
+                    size = new Vector2(7f, 2.5f)  // Fixed: was 3.5 — spanned entire 3.5-wide track,
                     teleportDistance = 0f
                 },
                 // Wall in the bottom corridor
@@ -878,63 +884,68 @@ namespace QuickChecks.Track
             // Starting power-ups: Boost + Shield + Rewind (finale — full toolkit)
             def.startingPowerUpIds = new string[] { "boost", "shield", "rewind" };
 
-            // 12-segment loop — the longest track in the game
+            // 14-segment loop — the longest track in the game.
+            // Scaled by 0.85 to fit under the 200-unit validator limit (unscaled = 227 units).
+            // Last 2 points also fixed to align seam tangent (was 124° kink, now 0°).
+            float s = 0.85f;  // scale factor
             def.splinePoints = new Vector2[]
             {
                 // Segment 1: Start straight (right)
-                new Vector2(-26, -16),
-                new Vector2(-20, -16),
-                new Vector2(-14, -15),
-                new Vector2(-8, -14),
+                new Vector2(-26, -16) * s,
+                new Vector2(-20, -16) * s,
+                new Vector2(-14, -15) * s,
+                new Vector2(-8, -14) * s,
                 // Segment 2: First hairpin (down-right corner)
-                new Vector2(-2, -14),
-                new Vector2(4, -15),
-                new Vector2(8, -13),
-                new Vector2(10, -10),
+                new Vector2(-2, -14) * s,
+                new Vector2(4, -15) * s,
+                new Vector2(8, -13) * s,
+                new Vector2(10, -10) * s,
                 // Segment 3: Up the right side (long straight)
-                new Vector2(11, -6),
-                new Vector2(12, 0),
-                new Vector2(13, 6),
-                new Vector2(14, 12),
+                new Vector2(11, -6) * s,
+                new Vector2(12, 0) * s,
+                new Vector2(13, 6) * s,
+                new Vector2(14, 12) * s,
                 // Segment 4: Top-right hairpin
-                new Vector2(16, 16),
-                new Vector2(12, 18),
-                new Vector2(8, 17),
+                new Vector2(16, 16) * s,
+                new Vector2(12, 18) * s,
+                new Vector2(8, 17) * s,
                 // Segment 5: Top straight (left)
-                new Vector2(2, 16),
-                new Vector2(-4, 16),
-                new Vector2(-10, 17),
+                new Vector2(2, 16) * s,
+                new Vector2(-4, 16) * s,
+                new Vector2(-10, 17) * s,
                 // Segment 6: Top-left hairpin
-                new Vector2(-16, 18),
-                new Vector2(-20, 16),
-                new Vector2(-22, 12),
+                new Vector2(-16, 18) * s,
+                new Vector2(-20, 16) * s,
+                new Vector2(-22, 12) * s,
                 // Segment 7: Down the left side (long straight)
-                new Vector2(-23, 6),
-                new Vector2(-24, 0),
-                new Vector2(-24, -6),
+                new Vector2(-23, 6) * s,
+                new Vector2(-24, 0) * s,
+                new Vector2(-24, -6) * s,
                 // Segment 8: Bottom-left hairpin
-                new Vector2(-24, -12),
-                new Vector2(-20, -16),
-                new Vector2(-16, -18),
+                new Vector2(-24, -12) * s,
+                new Vector2(-20, -16) * s,
+                new Vector2(-16, -18) * s,
                 // Segment 9: Bottom middle (right)
-                new Vector2(-10, -19),
-                new Vector2(-4, -19),
-                new Vector2(2, -19),
+                new Vector2(-10, -19) * s,
+                new Vector2(-4, -19) * s,
+                new Vector2(2, -19) * s,
                 // Segment 10: Inner chicane (up then right then down)
-                new Vector2(4, -16),
-                new Vector2(2, -12),
-                new Vector2(-2, -10),
-                new Vector2(-2, -6),
+                new Vector2(4, -16) * s,
+                new Vector2(2, -12) * s,
+                new Vector2(-2, -10) * s,
+                new Vector2(-2, -6) * s,
                 // Segment 11: Inner loop (right then down)
-                new Vector2(2, -4),
-                new Vector2(6, -2),
-                new Vector2(6, 2),
-                new Vector2(4, 6),
+                new Vector2(2, -4) * s,
+                new Vector2(6, -2) * s,
+                new Vector2(6, 2) * s,
+                new Vector2(4, 6) * s,
                 // Segment 12: Exit back to start
-                new Vector2(0, 8),
-                new Vector2(-6, 6),
-                new Vector2(-12, 2),
-                new Vector2(-18, -4),
+                new Vector2(0, 8) * s,
+                new Vector2(-6, 6) * s,
+                // Fixed: was (-12,2) and (-18,-4) — caused 124° seam kink.
+                // Now aligns end tangent with start tangent (both ≈right).
+                new Vector2(-32, -16) * s,
+                new Vector2(-31, -17) * s,
             };
 
             // 4 power-ups only — scarce on the finale track
@@ -990,7 +1001,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.20f, lateralOffset = 0f,
-                    size = new Vector2(9f, 4f),
+                    size = new Vector2(9f, 2.5f)  // Fixed: was 4.0 — spanned entire 3.5-wide track,
                     teleportDistance = 0f
                 },
                 // Wall at the top-right hairpin entry
@@ -1014,7 +1025,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.42f, lateralOffset = 0f,
-                    size = new Vector2(9f, 4f),
+                    size = new Vector2(9f, 2.5f)  // Fixed: was 4.0 — spanned entire 3.5-wide track,
                     teleportDistance = 0f
                 },
                 // Wall at the bottom-left hairpin
@@ -1038,7 +1049,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.95f, lateralOffset = 0f,
-                    size = new Vector2(9f, 4f),
+                    size = new Vector2(9f, 2.5f)  // Fixed: was 4.0 — spanned entire 3.5-wide track,
                     teleportDistance = 0f
                 }
             };

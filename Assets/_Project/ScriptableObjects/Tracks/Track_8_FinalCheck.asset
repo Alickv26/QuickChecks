@@ -94,7 +94,7 @@ MonoBehaviour:
   - type: Gravel
     t: 0.2
     lateralOffset: 0
-    size: {x: 9, y: 4}
+    size: {x: 9, y: 2.5}
     teleportDistance: 0
   - type: Wall
     t: 0.28
@@ -109,7 +109,7 @@ MonoBehaviour:
   - type: Gravel
     t: 0.42
     lateralOffset: 0
-    size: {x: 9, y: 4}
+    size: {x: 9, y: 2.5}
     teleportDistance: 0
   - type: Wall
     t: 0.6
@@ -124,7 +124,7 @@ MonoBehaviour:
   - type: Gravel
     t: 0.95
     lateralOffset: 0
-    size: {x: 9, y: 4}
+    size: {x: 9, y: 2.5}
     teleportDistance: 0
   defaultZoom: 17
   useSegmentZoomHints: 1

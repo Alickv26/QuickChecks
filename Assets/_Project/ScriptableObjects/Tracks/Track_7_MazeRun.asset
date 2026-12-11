@@ -51,8 +51,8 @@ MonoBehaviour:
   - {x: -2, y: 15}
   - {x: -12, y: 14}
   - {x: -20, y: 12}
-  - {x: -22, y: 8}
-  - {x: -22, y: 4}
+  - {x: -24, y: 2}
+  - {x: -26, y: -1}
   isClosedLoop: 1
   trackWidth: 3.5
   lapCount: 1
@@ -96,7 +96,7 @@ MonoBehaviour:
   - type: Gravel
     t: 0.28
     lateralOffset: 0
-    size: {x: 8, y: 3.5}
+    size: {x: 8, y: 2.5}
     teleportDistance: 0
   - type: Wall
     t: 0.42
@@ -106,7 +106,7 @@ MonoBehaviour:
   - type: Gravel
     t: 0.5
     lateralOffset: 0
-    size: {x: 7, y: 3.5}
+    size: {x: 7, y: 2.5}
     teleportDistance: 0
   - type: Wall
     t: 0.65
