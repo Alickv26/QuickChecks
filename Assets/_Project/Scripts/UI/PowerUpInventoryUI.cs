@@ -182,11 +182,14 @@ namespace QuickChecks.UI
                     btn.interactable = true;
                     if (label != null)
                     {
-                        label.text = pu.displayName.Length > 6
-                            ? pu.displayName.Substring(0, 6)
-                            : pu.displayName;
+                        // Use short abbreviation instead of truncation (was Substring(0,6) —
+                        // "Trail Wall" became "Trail " with trailing space, "PhaseDodge" became "PhaseD")
+                        label.text = GetPowerUpAbbreviation(pu.powerUpId);
                         label.gameObject.SetActive(true);
                     }
+                    // Apply rounded corners + shadow for visual polish
+                    Phase2UiPalette.ApplyRounded(img);
+                    Phase2UiPalette.AddShadow(slot);
                 }
                 else
                 {
@@ -194,6 +197,8 @@ namespace QuickChecks.UI
                     img.color = emptySlotColor;
                     btn.interactable = false;
                     if (label != null) label.gameObject.SetActive(false);
+                    // Apply rounded to empty slots too for consistent look
+                    Phase2UiPalette.ApplyRounded(img);
                 }
             }
 
@@ -214,6 +219,24 @@ namespace QuickChecks.UI
             {
                 activeEffectLabel.gameObject.SetActive(false);
             }
+        }
+
+        /// <summary>Short abbreviation for each power-up — fits in a 90x90 slot without truncation.</summary>
+        private static string GetPowerUpAbbreviation(string powerUpId)
+        {
+            return powerUpId switch
+            {
+                "boost"       => "BOOST",
+                "shield"      => "SHIELD",
+                "magnet"      => "MAGNET",
+                "double_move" => "2X",
+                "trail_wall"  => "WALL",
+                "bounce"      => "BOUNCE",
+                "slingshot"   => "SLING",
+                "phase_dodge" => "PHASE",
+                "rewind"      => "REWIND",
+                _ => powerUpId.Length > 6 ? powerUpId.Substring(0, 6).ToUpperInvariant() : powerUpId.ToUpperInvariant()
+            };
         }
     }
 }

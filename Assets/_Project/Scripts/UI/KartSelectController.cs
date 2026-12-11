@@ -652,7 +652,8 @@ namespace QuickChecks.UI
                 starsGo.transform.SetParent(valColGo.transform, false);
                 var starsText = starsGo.AddComponent<TextMeshProUGUI>();
                 // Filled stars = rating, empty = 3-rating. Use Unicode stars (U+2605/2606).
-                starsText.text = new string('★', starRating) + new string('☆', 3 - starRating);
+                // Use ASCII instead of Unicode stars (default TMP font doesn't include U+2605/U+2606)
+                starsText.text = new string('o', starRating) + new string('.', 3 - starRating);
                 starsText.fontSize = 24;
                 starsText.alignment = TextAlignmentOptions.Right;
                 starsText.color = barColor;

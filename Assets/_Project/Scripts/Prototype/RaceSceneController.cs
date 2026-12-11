@@ -340,7 +340,7 @@ namespace QuickChecks.Prototype
             statusRect.anchorMax = new Vector2(0, 1);
             statusRect.pivot = new Vector2(0, 1);
             statusRect.anchoredPosition = new Vector2(40, -40);
-            statusRect.sizeDelta = new Vector2(900, 800);
+            statusRect.sizeDelta = new Vector2(600, 60);  // Narrowed from 900x800 — was overlapping RESET/Back buttons
 
             // Reset button (top-right)
             var resetGo = new GameObject("ResetButton");
@@ -349,6 +349,8 @@ namespace QuickChecks.Prototype
             var resetImg = resetGo.AddComponent<Image>();
             resetImg.color = new Color(0.247f, 0.878f, 0.760f, 0.9f);
             resetImg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(resetImg);
+            Phase2UiPalette.AddShadow(resetGo);
             resetBtn.targetGraphic = resetImg;
             var resetRect = resetGo.GetComponent<RectTransform>();
             resetRect.anchorMin = new Vector2(1, 1);
@@ -405,6 +407,8 @@ namespace QuickChecks.Prototype
             var backBtnImg = backBtnGo.AddComponent<Image>();
             backBtnImg.color = new Color(0.15f, 0.2f, 0.2f, 0.9f);  // dark
             backBtnImg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(backBtnImg);
+            Phase2UiPalette.AddShadow(backBtnGo);
             backBtn.targetGraphic = backBtnImg;
             var backBtnRect = backBtnGo.GetComponent<RectTransform>();
             backBtnRect.anchorMin = new Vector2(1, 1);
@@ -477,8 +481,10 @@ namespace QuickChecks.Prototype
             bannerRect.anchorMin = new Vector2(0.5f, 1);
             bannerRect.anchorMax = new Vector2(0.5f, 1);
             bannerRect.pivot = new Vector2(0.5f, 0.5f);
-            bannerRect.anchoredPosition = new Vector2(0, 100);
-            bannerRect.sizeDelta = new Vector2(600, 80);
+            bannerRect.sizeDelta = new Vector2(500, 70);  // Narrowed from 600x80 — was overlapping RESET button
+            // Positioned at y=0.96 (near top, above the RESET/Back buttons which are at y=0.95-0.88)
+            // The TurnBannerController animates this from offscreen (y>1) down to this position.
+            bannerRect.anchoredPosition = new Vector2(-150, -35);  // Shifted left to avoid overlapping top-right buttons
 
             var bannerLabelGo = new GameObject("BannerText");
             bannerLabelGo.transform.SetParent(bannerGo.transform, false);
@@ -528,10 +534,13 @@ namespace QuickChecks.Prototype
             panelImg.color = new Color(0.055f, 0.078f, 0.078f, 0.92f);  // dark teal
             panelImg.raycastTarget = false;
             var panelRect = panelGo.GetComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0.85f);
-            panelRect.anchorMax = new Vector2(0.5f, 0.85f);
+            panelRect.anchorMin = new Vector2(0.5f, 0.92f);  // Moved up from 0.85 — was in gameplay area
+            panelRect.anchorMax = new Vector2(0.5f, 0.92f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
-            panelRect.sizeDelta = new Vector2(700, 130);
+            panelRect.sizeDelta = new Vector2(600, 110);  // Slightly smaller + narrower
+            // Apply rounded corners + shadow for visual polish
+            Phase2UiPalette.ApplyRounded(panelImg);
+            Phase2UiPalette.AddShadow(panelGo);
 
             // Accent bar (left side — colored to match the power-up's effectColor)
             var accentGo = new GameObject("AccentBar");
@@ -546,34 +555,34 @@ namespace QuickChecks.Prototype
             accentRect.offsetMin = new Vector2(0, 0);
             accentRect.offsetMax = new Vector2(8, 0);
 
-            // Power-up name (large, off-white)
+            // Power-up name (large, off-white) — moved from 0.1f to 0.05f to close the 62px gap
             var nameGo = new GameObject("NameText");
             nameGo.transform.SetParent(panelGo.transform, false);
             var nameText = nameGo.AddComponent<TextMeshProUGUI>();
             nameText.text = "";
-            nameText.fontSize = 38;
+            nameText.fontSize = 36;
             nameText.alignment = TextAlignmentOptions.Center;
             nameText.color = new Color(0.969f, 0.969f, 0.949f);
             nameText.raycastTarget = false;
             var nameRect = nameGo.GetComponent<RectTransform>();
-            nameRect.anchorMin = new Vector2(0.1f, 0.55f);
-            nameRect.anchorMax = new Vector2(0.95f, 0.95f);
+            nameRect.anchorMin = new Vector2(0.05f, 0.50f);  // Was 0.1f — closed the gap with accent bar
+            nameRect.anchorMax = new Vector2(0.95f, 0.92f);
             nameRect.pivot = new Vector2(0.5f, 0.5f);
             nameRect.offsetMin = Vector2.zero; nameRect.offsetMax = Vector2.zero;
 
-            // Effect description (smaller, dim cyan)
+            // Effect description (smaller, dim cyan) — also moved from 0.1f to 0.05f
             var descGo = new GameObject("DescriptionText");
             descGo.transform.SetParent(panelGo.transform, false);
             var descText = descGo.AddComponent<TextMeshProUGUI>();
             descText.text = "";
-            descText.fontSize = 24;
+            descText.fontSize = 22;
             descText.alignment = TextAlignmentOptions.Center;
             descText.color = new Color(0.247f, 0.878f, 0.760f, 0.85f);
             descText.enableWordWrapping = true;
             descText.raycastTarget = false;
             var descRect = descGo.GetComponent<RectTransform>();
-            descRect.anchorMin = new Vector2(0.1f, 0.05f);
-            descRect.anchorMax = new Vector2(0.95f, 0.50f);
+            descRect.anchorMin = new Vector2(0.05f, 0.05f);  // Was 0.1f — closed the gap
+            descRect.anchorMax = new Vector2(0.95f, 0.48f);
             descRect.pivot = new Vector2(0.5f, 0.5f);
             descRect.offsetMin = Vector2.zero; descRect.offsetMax = Vector2.zero;
 

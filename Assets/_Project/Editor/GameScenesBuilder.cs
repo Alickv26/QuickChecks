@@ -728,6 +728,8 @@ namespace QuickChecks.Editor
             var cardBg = cardContainerGo.AddComponent<Image>();
             cardBg.color = new Color(0.247f, 0.878f, 0.760f, 0.08f);
             cardBg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(cardBg);
+            Phase2UiPalette.AddShadow(cardContainerGo);
 
             // Icon circle
             var iconGo = new GameObject("CardIcon");
@@ -822,6 +824,8 @@ namespace QuickChecks.Editor
             var subPanelImg = subPanelGo.AddComponent<Image>();
             subPanelImg.color = new Color(0.05f, 0.08f, 0.08f, 0.95f);
             subPanelImg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(subPanelImg);
+            Phase2UiPalette.AddShadow(subPanelGo);
             var subPanelVlg = subPanelGo.AddComponent<VerticalLayoutGroup>();
             subPanelVlg.spacing = 12;
             subPanelVlg.padding = new RectOffset(30, 30, 30, 30);
@@ -1468,6 +1472,8 @@ namespace QuickChecks.Editor
             var detailCardImg = detailCardGo.AddComponent<Image>();
             detailCardImg.color = new Color(0.05f, 0.08f, 0.08f, 0.98f);
             detailCardImg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(detailCardImg);
+            Phase2UiPalette.AddShadow(detailCardGo);
             var detailCardVlg = detailCardGo.AddComponent<VerticalLayoutGroup>();
             detailCardVlg.spacing = 14;
             // Top padding leaves room for the close (X) button which sits in the top-right corner.
@@ -1498,6 +1504,7 @@ namespace QuickChecks.Editor
             var detailCloseImg = detailCloseGo.AddComponent<Image>();
             detailCloseImg.color = new Color(0.15f, 0.2f, 0.2f, 0.9f);
             detailCloseImg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(detailCloseImg);
             detailCloseBtn.targetGraphic = detailCloseImg;
             var detailCloseRect = detailCloseGo.GetComponent<RectTransform>();
             detailCloseRect.anchorMin = new Vector2(1, 1);
@@ -1604,6 +1611,8 @@ namespace QuickChecks.Editor
             var detailRaceImg = detailRaceGo.AddComponent<Image>();
             detailRaceImg.color = Phase2UiPalette.AccentCyan;
             detailRaceImg.raycastTarget = true;
+            Phase2UiPalette.ApplyRounded(detailRaceImg);
+            Phase2UiPalette.AddShadow(detailRaceGo);
             detailRaceBtn.targetGraphic = detailRaceImg;
             var detailRaceLayout = detailRaceGo.AddComponent<LayoutElement>();
             detailRaceLayout.preferredHeight = 90;

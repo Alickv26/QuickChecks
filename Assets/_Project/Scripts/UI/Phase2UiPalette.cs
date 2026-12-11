@@ -94,11 +94,13 @@ namespace QuickChecks.UI
             };
         }
 
-        /// <summary>Filled / empty stars string for a difficulty rating.</summary>
+        /// <summary>Filled / empty stars string for a difficulty rating.
+        /// Uses ASCII characters instead of Unicode stars (U+2605/U+2606) because the default
+        /// TMP font (LiberationSans SDF) doesn't include those glyphs — they render as boxes.</summary>
         public static string StarsDisplay(int filled, int total = 3)
         {
             int f = Mathf.Clamp(filled, 0, total);
-            return new string('\u2605', f) + new string('\u2606', total - f);
+            return new string('o', f) + new string('.', total - f);
         }
 
         // ── Factory helpers (called by GameScenesBuilder at editor time) ────────
@@ -162,6 +164,92 @@ namespace QuickChecks.UI
                 _cachedWhiteSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
                 return _cachedWhiteSprite;
             }
+        }
+
+        /// <summary>
+        /// Builds a rounded-rectangle sprite (64x64, 9-sliceable) with corner radius.
+        /// Cached across calls. Used for card backgrounds, button faces, panels — anything
+        /// that should have rounded corners instead of flat rectangles.
+        /// </summary>
+        private static Sprite _cachedRoundedSprite;
+        public static Sprite RoundedSprite
+        {
+            get
+            {
+                if (_cachedRoundedSprite != null) return _cachedRoundedSprite;
+                const int size = 64;
+                const int radius = 12;  // corner radius in pixels
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                tex.filterMode = FilterMode.Bilinear;
+                var px = new Color32[size * size];
+                float center = size / 2f;
+                float cornerDist = radius;
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        // Check if pixel is in the rounded rect
+                        bool inside = true;
+                        // Check each corner
+                        int cx = x < radius ? radius : (x >= size - radius ? size - radius - 1 : x);
+                        int cy = y < radius ? radius : (y >= size - radius ? size - radius - 1 : y);
+                        if (x < radius && y < radius)
+                        {
+                            // Top-left corner
+                            float dx = radius - x, dy = radius - y;
+                            inside = dx * dx + dy * dy <= cornerDist * cornerDist;
+                        }
+                        else if (x >= size - radius && y < radius)
+                        {
+                            // Top-right corner
+                            float dx = x - (size - radius - 1), dy = radius - y;
+                            inside = dx * dx + dy * dy <= cornerDist * cornerDist;
+                        }
+                        else if (x < radius && y >= size - radius)
+                        {
+                            // Bottom-left corner
+                            float dx = radius - x, dy = y - (size - radius - 1);
+                            inside = dx * dx + dy * dy <= cornerDist * cornerDist;
+                        }
+                        else if (x >= size - radius && y >= size - radius)
+                        {
+                            // Bottom-right corner
+                            float dx = x - (size - radius - 1), dy = y - (size - radius - 1);
+                            inside = dx * dx + dy * dy <= cornerDist * cornerDist;
+                        }
+                        px[y * size + x] = inside ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+                    }
+                }
+                tex.SetPixels32(px);
+                tex.Apply();
+                // 9-slice borders: left=radius, right=radius, bottom=radius, top=radius
+                var border = new Vector4(radius, radius, radius, radius);
+                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteSliceMode.Grid, border);
+                return _cachedRoundedSprite;
+            }
+        }
+
+        /// <summary>
+        /// Adds a shadow (Outline component) to a UI element for visual depth.
+        /// Uses a dark shadow with a small effect distance — subtle but noticeable.
+        /// </summary>
+        public static void AddShadow(GameObject go, Color? shadowColor = null, Vector2? distance = null)
+        {
+            var outline = go.GetComponent<Outline>();
+            if (outline == null) outline = go.AddComponent<Outline>();
+            outline.effectColor = shadowColor ?? new Color(0, 0, 0, 0.5f);
+            outline.effectDistance = distance ?? new Vector2(2, -2);
+        }
+
+        /// <summary>
+        /// Applies the rounded sprite to an Image and sets it to 9-slice mode.
+        /// Call this on any Image that should have rounded corners.
+        /// </summary>
+        public static void ApplyRounded(Image img)
+        {
+            img.sprite = RoundedSprite;
+            img.type = Image.Type.Sliced;
+            img.fillCenter = true;
         }
     }
 }
