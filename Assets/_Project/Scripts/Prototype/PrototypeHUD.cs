@@ -48,7 +48,7 @@ namespace QuickChecks.Prototype
 
         // Power-up tracking
         private PowerUpSystem _powerUpSystem;
-        private string _lastHeldPowerUpId = "";
+        private int _lastInvCount = -1;
         private string _lastActivePowerUpId = "";
 
         private void OnEnable()
@@ -167,25 +167,26 @@ namespace QuickChecks.Prototype
                 if (_powerUpSystem == null) return;
             }
 
-            string heldId = _powerUpSystem.HasHeldPowerUp ? _powerUpSystem.HeldPowerUp.powerUpId : "";
+            // Refactored: show inventory count + active effect. The full inventory UI
+            // (tappable slots) is rendered by PowerUpInventoryUI in a separate workstream.
+            int invCount = _powerUpSystem.InventoryCount;
+            int invMax = _powerUpSystem.MaxSlots;
             string activeId = _powerUpSystem.HasActiveEffect ? _powerUpSystem.ActivePowerUp.powerUpId : "";
-            float timeRemaining = _powerUpSystem.EffectTimeRemaining;
 
             // Only update if changed (avoid string allocations every frame)
-            if (heldId == _lastHeldPowerUpId && activeId == _lastActivePowerUpId) return;
-            _lastHeldPowerUpId = heldId;
+            if (invCount == _lastInvCount && activeId == _lastActivePowerUpId) return;
+            _lastInvCount = invCount;
             _lastActivePowerUpId = activeId;
 
             string text = "";
             if (!string.IsNullOrEmpty(activeId))
             {
                 text += $"Active: {activeId.ToUpper()}";
-                if (timeRemaining > 0f) text += $" ({timeRemaining:F1}s)";
                 text += "\n";
             }
-            if (!string.IsNullOrEmpty(heldId))
+            if (invCount > 0)
             {
-                text += $"Held: {heldId.ToUpper()} (tap to use)";
+                text += $"Inventory: {invCount}/{invMax} (tap to use)";
             }
 
             SetPowerUpText(text);

@@ -6,12 +6,9 @@ namespace QuickChecks.Racing.PowerUps
     /// MAGNET — Defensive power-up.
     /// Effect: Pulls nearby power-up pickups toward the kart for the rest of the current turn.
     ///
-    /// TURN-BASED: Expires at the end of the current turn (kart stops moving without an
-    /// extra move available). No time-based duration.
-    ///
-    /// Implementation: OnUpdate() ticks every frame while active, finds all PowerUpPickup
-    /// components within a radius, and lerps them toward the kart. PowerUpSystem calls
-    /// OnUpdate for turn-based power-ups too (not just time-based ones).
+    /// HELD + ActiveState: collected into inventory on pickup. Player taps to use.
+    /// On Use, activates pull radius. OnUpdate ticks each frame to lerp nearby pickups.
+    /// Expires at turn end.
     /// </summary>
     [CreateAssetMenu(menuName = "QuickChecks/Power-Up/Magnet", fileName = "PowerUp_Magnet")]
     public class MagnetPowerUp : PowerUpBase
@@ -27,15 +24,21 @@ namespace QuickChecks.Racing.PowerUps
             powerUpId = "magnet";
             displayName = "Magnet";
             effectColor = new Color(0.78f, 0.639f, 1f);  // #C7A3FF lavender
-            instantUse = true;
-            durationSec = 0f;            // No time-based expiry
-            expiresOnTurnEnd = true;     // Expires at end of current turn
+            instantUse = false;
+            durationSec = 0f;
+            expiresOnTurnEnd = true;
+            useTiming = UseTiming.ActiveState;
         }
 
         public override void OnPickup(KartController kart)
         {
+            // Pure notification — effect applies in OnUse().
+        }
+
+        public override void OnUse(KartController kart)
+        {
             if (kart == null) return;
-            Debug.Log($"[Magnet] Activated on {kart.gameObject.name} (expires at end of current turn). " +
+            Debug.Log($"[Magnet] Used by {kart.gameObject.name} (expires at end of current turn). " +
                       $"Pull radius: {pullRadius} units, pull speed: {pullSpeed} u/s.");
         }
 
@@ -43,7 +46,6 @@ namespace QuickChecks.Racing.PowerUps
         {
             if (kart == null) return;
 
-            // Find all PowerUpPickup components within radius and pull them toward kart
             var pickups = FindObjectsOfType<PowerUpPickup>();
             Vector2 kartPos = kart.transform.position;
 
@@ -55,7 +57,6 @@ namespace QuickChecks.Racing.PowerUps
 
                 if (distance < pullRadius && distance > 0.1f)
                 {
-                    // Move pickup toward kart at pullSpeed
                     Vector2 direction = (kartPos - pickupPos).normalized;
                     Vector2 newPos = pickupPos + direction * pullSpeed * Time.deltaTime;
                     pickup.transform.position = newPos;
@@ -69,4 +70,3 @@ namespace QuickChecks.Racing.PowerUps
         }
     }
 }
-

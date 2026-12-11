@@ -5,8 +5,9 @@ namespace QuickChecks.Racing.PowerUps
     /// <summary>
     /// SLINGSHOT — Speed/utility power-up.
     /// Effect: Pulls kart toward the next checkpoint, +50% velocity.
-    /// Duration: Instant (resolves immediately on pickup, no ticking).
-    /// Pickup: Instant use.
+    ///
+    /// HELD + InstantResolve: collected into inventory on pickup. Player taps to use.
+    /// Effect resolves immediately in OnUse() — no ticking, no OnExpire.
     ///
     /// Strategy tip: Slingshot is best on long straights where the next checkpoint
     /// is far away. The pull direction is toward the checkpoint, not the spline tangent.
@@ -19,11 +20,17 @@ namespace QuickChecks.Racing.PowerUps
             powerUpId = "slingshot";
             displayName = "Slingshot";
             effectColor = new Color(0.725f, 0.514f, 1f);  // #B983FF purple
-            instantUse = true;
+            instantUse = false;
             durationSec = 0f;
+            useTiming = UseTiming.InstantResolve;
         }
 
         public override void OnPickup(KartController kart)
+        {
+            // Pure notification — effect applies in OnUse().
+        }
+
+        public override void OnUse(KartController kart)
         {
             if (kart == null) return;
 
@@ -35,9 +42,6 @@ namespace QuickChecks.Racing.PowerUps
                 return;
             }
 
-            // Get the position of the next checkpoint.
-            // We need access to the checkpoint array — for now, use FindObjectsOfType as a fallback.
-            // (In a real impl, the tracker would expose NextCheckpointPosition.)
             var checkpoints = FindObjectsOfType<Track.Checkpoint>();
             Track.Checkpoint next = null;
             foreach (var cp in checkpoints)
@@ -55,7 +59,6 @@ namespace QuickChecks.Racing.PowerUps
                 return;
             }
 
-            // Compute direction from kart to next checkpoint
             Vector2 toCheckpoint = (Vector2)(next.transform.position - kart.transform.position);
             float distance = toCheckpoint.magnitude;
             if (distance < 0.1f)
@@ -64,23 +67,13 @@ namespace QuickChecks.Racing.PowerUps
                 return;
             }
 
-            // Compute new velocity: direction toward checkpoint, magnitude = current * 1.5
             Vector2 currentVel = kart.Velocity;
             float currentSpeed = currentVel.magnitude;
             float newSpeed = Mathf.Max(currentSpeed * 1.5f, kart.Stats.maxSpeed * 0.5f);
-
             Vector2 newVel = toCheckpoint.normalized * newSpeed;
 
-            // Apply via kart's RespawnAt + manual velocity set is hacky. Better: kart.ApplyImpulse
-            // For prototype, we use the same ApplyBoost method (which multiplies velocity).
-            // Actually, we need a different method — let's just set the velocity directly via reflection.
-            // Simpler: kart has ApplyBoost method that does currentVelocity *= multiplier.
-            // For slingshot, we want to REPLACE velocity with new direction + magnitude.
-            // That's a different operation, so let's add a method to KartController.
-
-            // Use the new ApplySlingshot method (added in same commit).
             kart.ApplySlingshot(newVel);
-            Debug.Log($"[Slingshot] Kart pulled toward checkpoint {next.index} at speed {newSpeed:F0}.");
+            Debug.Log($"[Slingshot] Used by {kart.gameObject.name} — pulled toward checkpoint {next.index} at speed {newSpeed:F0}.");
         }
     }
 }

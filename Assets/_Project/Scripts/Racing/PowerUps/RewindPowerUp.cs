@@ -5,11 +5,9 @@ namespace QuickChecks.Racing.PowerUps
     /// <summary>
     /// REWIND — Defensive power-up.
     /// Effect: On use, kart rewinds 1 second of position history.
-    /// Duration: 1 use (held until used, no expiry).
-    /// Pickup: Held (player must tap Use button to activate).
     ///
-    /// Strategy tip: Best used when you've swiped into a corner and want to retry
-    /// the previous shot. The kart's position rewinds ~1 second back.
+    /// HELD + InstantResolve: collected into inventory on pickup. Player taps to use.
+    /// Effect resolves immediately in OnUse() — teleports kart back ~1 second.
     /// </summary>
     [CreateAssetMenu(menuName = "QuickChecks/Power-Up/Rewind", fileName = "PowerUp_Rewind")]
     public class RewindPowerUp : PowerUpBase
@@ -22,22 +20,21 @@ namespace QuickChecks.Racing.PowerUps
             powerUpId = "rewind";
             displayName = "Rewind";
             effectColor = new Color(0.42f, 0.792f, 0.467f);  // #6BCB77 green
-            instantUse = false;  // Held — player must tap to use
-            durationSec = 0f;    // No ticking (resolves immediately on use)
+            instantUse = false;
+            durationSec = 0f;
+            useTiming = UseTiming.InstantResolve;
         }
 
         public override void OnPickup(KartController kart)
         {
-            if (kart == null) return;
-            // For held power-ups, OnPickup just confirms the pickup. Effect applies on Use().
-            Debug.Log($"[Rewind] Held. Press Use button to rewind {rewindDurationSec}s.");
+            // Pure notification — effect applies in OnUse().
         }
 
         public override void OnUse(KartController kart)
         {
             if (kart == null) return;
             kart.Rewind(rewindDurationSec);
-            Debug.Log($"[Rewind] Used: rewound {rewindDurationSec}s.");
+            Debug.Log($"[Rewind] Used by {kart.gameObject.name}: rewound {rewindDurationSec}s.");
         }
     }
 }

@@ -31,6 +31,7 @@ namespace QuickChecks.Racing.PowerUps
             instantUse = false;       // HELD — player taps to use
             durationSec = 0f;          // No time-based expiry
             expiresOnTurnEnd = true;    // Expires at end of current turn (after Use)
+            useTiming = UseTiming.ActiveState;
         }
 
         /// <summary>Called when the player taps the Boost slot in the inventory UI.</summary>

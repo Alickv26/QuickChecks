@@ -126,8 +126,15 @@ namespace QuickChecks.Racing
                 return;
             }
 
-            // Collect!
-            powerUpSystem.Collect(powerUp);
+            // Collect! Returns false if inventory is full — in that case, leave the pickup
+            // on track (don't hide it, don't play SFX, don't trigger juice) so the player
+            // can come back later or it's available to opponents.
+            bool collected = powerUpSystem.Collect(powerUp);
+            if (!collected)
+            {
+                Debug.Log($"[PowerUpPickup] Inventory full — pickup '{powerUp.powerUpId}' left on track for {kartGo.name}.");
+                return;
+            }
 
             // Play power-up pickup SFX
             if (QuickChecks.Audio.SfxPlayer.Instance != null)
