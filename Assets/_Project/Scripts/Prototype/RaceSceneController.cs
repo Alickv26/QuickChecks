@@ -244,6 +244,8 @@ namespace QuickChecks.Prototype
             var visualFeedback = kartGo.AddComponent<Racing.KartVisualFeedback>();
             var pus = kartGo.AddComponent<PowerUpSystem>();
             var ct = kartGo.AddComponent<CheckpointTracker>();
+            // Keyboard 1-5 to use power-up slots (desktop testing convenience)
+            var invInput = kartGo.AddComponent<UI.PowerUpInventoryInput>();
 
             // Wire fields
             _kart.SetSwipeEvent(swipeEvent);
@@ -255,6 +257,7 @@ namespace QuickChecks.Prototype
             SetField(_ghostRecorder, "kartController", _kart);
             SetField(trail, "kart", _kart);  // Wire trail so it follows the kart
             SetField(pus, "kart", _kart);
+            SetField(invInput, "powerUpSystem", pus);
             SetField(_cameraRig, "target", kartGo.transform);
 
             // NOTE: PowerUpPickupNotifier is wired at the END of BuildHUD() (which runs
@@ -577,6 +580,65 @@ namespace QuickChecks.Prototype
                     Debug.Log("[RaceScene] PowerUpPickupNotifier wired to player kart's PowerUpSystem.");
                 }
             }
+
+            // --- Power-up inventory UI (tappable slots at bottom-center) ---
+            BuildPowerUpInventoryUI(canvasGo.transform);
+        }
+
+        private UI.PowerUpInventoryUI _powerUpInventoryUI;
+
+        /// <summary>
+        /// Builds the power-up inventory UI: a horizontal row of 5 tappable slot icons at the
+        /// bottom-center of the screen + an active-effect label above the row.
+        /// </summary>
+        private void BuildPowerUpInventoryUI(Transform canvasTransform)
+        {
+            // Active effect label (above the slot row)
+            var activeLabelGo = new GameObject("PowerUpActiveEffectLabel");
+            activeLabelGo.transform.SetParent(canvasTransform, false);
+            activeLabelGo.AddComponent<RectTransform>();
+            var activeLabelRect = activeLabelGo.GetComponent<RectTransform>();
+            activeLabelRect.anchorMin = new Vector2(0.5f, 0.18f);
+            activeLabelRect.anchorMax = new Vector2(0.5f, 0.18f);
+            activeLabelRect.pivot = new Vector2(0.5f, 0.5f);
+            activeLabelRect.sizeDelta = new Vector2(500, 36);
+            var activeLabel = activeLabelGo.AddComponent<TMPro.TextMeshProUGUI>();
+            activeLabel.text = "";
+            activeLabel.fontSize = 26;
+            activeLabel.fontStyle = TMPro.FontStyles.Bold;
+            activeLabel.alignment = TMPro.TextAlignmentOptions.Center;
+            activeLabel.color = new Color(0.247f, 0.878f, 0.760f, 1f);
+            activeLabel.raycastTarget = false;
+            activeLabel.gameObject.SetActive(false);
+
+            // Slot container (horizontal row at bottom-center)
+            var slotContainerGo = new GameObject("PowerUpInventorySlots");
+            slotContainerGo.transform.SetParent(canvasTransform, false);
+            slotContainerGo.AddComponent<RectTransform>();
+            var slotContainerRect = slotContainerGo.GetComponent<RectTransform>();
+            slotContainerRect.anchorMin = new Vector2(0.5f, 0.04f);
+            slotContainerRect.anchorMax = new Vector2(0.5f, 0.04f);
+            slotContainerRect.pivot = new Vector2(0.5f, 0.5f);
+            slotContainerRect.sizeDelta = new Vector2(0, 100);  // width auto-expands via layout
+            var slotHlg = slotContainerGo.AddComponent<HorizontalLayoutGroup>();
+            slotHlg.spacing = 12;
+            slotHlg.padding = new RectOffset(0, 0, 0, 0);
+            slotHlg.childAlignment = TextAnchor.MiddleCenter;
+            slotHlg.childControlWidth = false;
+            slotHlg.childControlHeight = false;
+            slotHlg.childForceExpandWidth = false;
+            slotHlg.childForceExpandHeight = false;
+            var slotCsf = slotContainerGo.AddComponent<ContentSizeFitter>();
+            slotCsf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            slotCsf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+            // Add the PowerUpInventoryUI component + wire fields
+            _powerUpInventoryUI = slotContainerGo.AddComponent<UI.PowerUpInventoryUI>();
+            SetField(_powerUpInventoryUI, "powerUpSystem", _kart?.GetComponent<PowerUpSystem>());
+            SetField(_powerUpInventoryUI, "slotContainer", slotContainerGo.transform);
+            SetField(_powerUpInventoryUI, "activeEffectLabel", activeLabel);
+
+            Debug.Log("[RaceScene] PowerUpInventoryUI built + wired.");
         }
 
         private UI.PowerUpPickupNotifier _powerUpNotifier;
