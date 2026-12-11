@@ -822,7 +822,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.28f, lateralOffset = 0f,
-                    size = new Vector2(8f, 2.5f)  // Fixed: was 3.5 — spanned entire 3.5-wide track,
+                    size = new Vector2(8f, 2.5f),  // Fixed: was 3.5 — spanned entire 3.5-wide track
                     teleportDistance = 0f
                 },
                 // Wall in the middle corridor
@@ -838,7 +838,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.50f, lateralOffset = 0f,
-                    size = new Vector2(7f, 2.5f)  // Fixed: was 3.5 — spanned entire 3.5-wide track,
+                    size = new Vector2(7f, 2.5f),  // Fixed: was 3.5 — spanned entire 3.5-wide track
                     teleportDistance = 0f
                 },
                 // Wall in the bottom corridor
@@ -1001,7 +1001,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.20f, lateralOffset = 0f,
-                    size = new Vector2(9f, 2.5f)  // Fixed: was 4.0 — spanned entire 3.5-wide track,
+                    size = new Vector2(9f, 2.5f),  // Fixed: was 4.0 — spanned entire 3.5-wide track
                     teleportDistance = 0f
                 },
                 // Wall at the top-right hairpin entry
@@ -1025,7 +1025,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.42f, lateralOffset = 0f,
-                    size = new Vector2(9f, 2.5f)  // Fixed: was 4.0 — spanned entire 3.5-wide track,
+                    size = new Vector2(9f, 2.5f),  // Fixed: was 4.0 — spanned entire 3.5-wide track
                     teleportDistance = 0f
                 },
                 // Wall at the bottom-left hairpin
@@ -1049,7 +1049,7 @@ namespace QuickChecks.Track
                 {
                     type = TrackDefinition.ObstacleSpawn.ObstacleType.Gravel,
                     t = 0.95f, lateralOffset = 0f,
-                    size = new Vector2(9f, 2.5f)  // Fixed: was 4.0 — spanned entire 3.5-wide track,
+                    size = new Vector2(9f, 2.5f),  // Fixed: was 4.0 — spanned entire 3.5-wide track
                     teleportDistance = 0f
                 }
             };
