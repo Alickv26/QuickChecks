@@ -42,6 +42,11 @@ namespace QuickChecks.Track
                  "determines which power-up is granted.")]
         public PowerUpSpawn[] powerUpSpawns = new PowerUpSpawn[0];
 
+        [Header("Starting Power-Ups")]
+        [Tooltip("Power-up IDs (e.g. 'boost','shield') the player starts each race with, already in inventory. " +
+                 "Counts toward the inventory cap (5). Empty = no starting power-ups (default).")]
+        public string[] startingPowerUpIds = new string[0];
+
         [Header("Obstacles")]
         [Tooltip("Obstacle spawn points. Walls, black holes, and gravel spots placed along the track.")]
         public ObstacleSpawn[] obstacleSpawns = new ObstacleSpawn[0];

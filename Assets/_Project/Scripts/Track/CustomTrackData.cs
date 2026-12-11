@@ -30,6 +30,7 @@ namespace QuickChecks.Track
         [JsonProperty] public int maxSwipeCap = 60;    // 30 + 3*10 (medium difficulty)
         [JsonProperty] public List<PlacedObstacle> obstacles = new();
         [JsonProperty] public List<PlacedPowerUp> powerUps = new();
+        [JsonProperty] public List<string> startingPowerUpIds = new();
 
         [Serializable]
         [JsonObject]

@@ -314,6 +314,8 @@ namespace QuickChecks.Track
             def.defaultZoom = 15f;
             def.parSwipeCount = 16;
             def.maxSwipeCap = -1;
+            // Starting power-up: 1× Boost (long straights, Boost is useful)
+            def.startingPowerUpIds = new string[] { "boost" };
 
             // 6-segment loop with long straights
             def.splinePoints = new Vector2[]
@@ -436,6 +438,8 @@ namespace QuickChecks.Track
             def.defaultZoom = 14f;  // Zoomed in closer — precision mode
             def.parSwipeCount = 28;
             def.maxSwipeCap = -1;  // 30 + 3*10 = 60
+            // Starting power-up: 1× Phase Dodge (tight hairpins, one free wall pass)
+            def.startingPowerUpIds = new string[] { "phase_dodge" };
 
             // 8-segment loop with hairpin U-turns at the four corners
             def.splinePoints = new Vector2[]
@@ -566,6 +570,8 @@ namespace QuickChecks.Track
             def.defaultZoom = 18f;  // Zoomed out — see the whole speed track
             def.parSwipeCount = 32;
             def.maxSwipeCap = -1;  // 60
+            // Starting power-ups: 2× Boost (boost-chain track, head start)
+            def.startingPowerUpIds = new string[] { "boost", "boost" };
 
             // 6-segment loop with long straights connected by sweeping curves
             def.splinePoints = new Vector2[]
@@ -691,6 +697,8 @@ namespace QuickChecks.Track
             def.defaultZoom = 16f;
             def.parSwipeCount = 40;
             def.maxSwipeCap = -1;  // 30 + 4*10 = 70
+            // Starting power-ups: Shield + Slingshot (defensive + utility for the maze)
+            def.startingPowerUpIds = new string[] { "shield", "slingshot" };
 
             // 10-segment loop that traces a complex path through a maze-like layout
             def.splinePoints = new Vector2[]
@@ -867,6 +875,8 @@ namespace QuickChecks.Track
             def.defaultZoom = 17f;
             def.parSwipeCount = 50;
             def.maxSwipeCap = -1;  // 30 + 5*10 = 80
+            // Starting power-ups: Boost + Shield + Rewind (finale — full toolkit)
+            def.startingPowerUpIds = new string[] { "boost", "shield", "rewind" };
 
             // 12-segment loop — the longest track in the game
             def.splinePoints = new Vector2[]
@@ -1108,6 +1118,29 @@ namespace QuickChecks.Track
             pu.displayName = "Rewind";
             pu.effectDescription = "Sends you back to your previous stop position";
             return pu;
+        }
+
+        /// <summary>
+        /// Resolves a power-up ID string (e.g. "boost", "shield") to a PowerUpBase instance.
+        /// Returns null for unknown IDs (does NOT fall back to Boost — caller should warn + skip).
+        /// Used by RaceSceneController to seed starting power-ups from TrackDefinition.startingPowerUpIds.
+        /// </summary>
+        public static Racing.PowerUpBase CreatePowerUpFromId(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            switch (id.ToLowerInvariant())
+            {
+                case "boost":       return CreateBoostPowerUp();
+                case "shield":      return CreateShieldPowerUp();
+                case "magnet":      return CreateMagnetPowerUp();
+                case "double_move": return CreateDoubleMovePowerUp();
+                case "trail_wall":  return CreateTrailWallPowerUp();
+                case "bounce":      return CreateBouncePowerUp();
+                case "slingshot":   return CreateSlingshotPowerUp();
+                case "phase_dodge": return CreatePhaseDodgePowerUp();
+                case "rewind":      return CreateRewindPowerUp();
+                default:            return null;
+            }
         }
     }
 }

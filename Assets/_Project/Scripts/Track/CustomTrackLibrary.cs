@@ -150,6 +150,11 @@ namespace QuickChecks.Track
             }
             def.powerUpSpawns = puList.ToArray();
 
+            // Copy starting power-up IDs (resolved at race start by TrackFactory.CreatePowerUpFromId)
+            def.startingPowerUpIds = (custom.startingPowerUpIds != null)
+                ? custom.startingPowerUpIds.ToArray()
+                : new string[0];
+
             return def;
         }
 

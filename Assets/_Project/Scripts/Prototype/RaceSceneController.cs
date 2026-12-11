@@ -268,6 +268,9 @@ namespace QuickChecks.Prototype
             _kart.SetTrailWallParent(_trailWallsContainer);
             _kart.OnTrailWallCreated += OnTrailWallCreated;
 
+            // Seed starting power-ups from the track definition (if any)
+            SeedStartingPowerUps(pus);
+
             // NOTE: PowerUpPickupNotifier is wired at the END of BuildHUD() (which runs
             // after BuildKart) via _powerUpNotifier.WatchKart(pus). Don't wire it here —
             // _powerUpNotifier is null at this point because BuildHUD hasn't run yet.
@@ -921,6 +924,36 @@ namespace QuickChecks.Prototype
             Debug.Log($"[RaceScene] Registered trail wall for P{idx} (total: {_activeWalls[idx].Count}).");
         }
 
+        /// <summary>
+        /// Seeds the kart's inventory with starting power-ups from the track definition.
+        /// Called on BuildKart (race start) and after ResetRace (so retries also get them).
+        /// </summary>
+        private void SeedStartingPowerUps(PowerUpSystem pus)
+        {
+            if (pus == null || _trackDef == null) return;
+            if (_trackDef.startingPowerUpIds == null || _trackDef.startingPowerUpIds.Length == 0) return;
+
+            int seeded = 0;
+            const int CAP = 5;
+            foreach (var id in _trackDef.startingPowerUpIds)
+            {
+                if (seeded >= CAP)
+                {
+                    Debug.LogWarning($"[RaceScene] Starting power-ups capped at {CAP}.");
+                    break;
+                }
+                var pu = Track.TrackFactory.CreatePowerUpFromId(id);
+                if (pu == null)
+                {
+                    Debug.LogWarning($"[RaceScene] Unknown startingPowerUpId '{id}' on track '{_trackDef.trackId}'. Skipping.");
+                    continue;
+                }
+                pus.Collect(pu);
+                seeded++;
+            }
+            Debug.Log($"[RaceScene] Seeded {seeded} starting power-up(s) on {pus.gameObject.name}.");
+        }
+
         private void SetActiveSwipeDetector(int activeIndex)
         {
             for (int i = 0; i < _allSwipeDetectors.Count; i++)
@@ -1059,6 +1092,9 @@ namespace QuickChecks.Prototype
             // Add PowerUpSystem so this kart can collect power-ups (issue #9)
             var pus = kartGo.AddComponent<PowerUpSystem>();
             SetField(pus, "kart", kart);
+
+            // Seed starting power-ups from the track definition (if any)
+            SeedStartingPowerUps(pus);
 
             // Add CheckpointTracker for each kart + wire to TurnManager (issue #1)
             var ct = kartGo.AddComponent<CheckpointTracker>();
@@ -1839,6 +1875,8 @@ namespace QuickChecks.Prototype
                     // Clear power-ups
                     var pus = _allKarts[i].GetComponent<PowerUpSystem>();
                     pus?.Clear();
+                    // Re-seed starting power-ups after clear
+                    if (pus != null) SeedStartingPowerUps(pus);
 
                     // Reset stop-position history (for BlackHole rewind feature)
                     var stopHistory = _allKarts[i].GetComponent<Racing.KartStopHistory>();
@@ -1872,6 +1910,13 @@ namespace QuickChecks.Prototype
                 if (_kart != null) _kart.RespawnAt(_runtimeKartSpawn);
                 // Reset solo kart's stop-position history
                 _kart?.GetComponent<Racing.KartStopHistory>()?.Clear();
+                // Clear + re-seed starting power-ups for solo kart
+                var soloPus = _kart?.GetComponent<PowerUpSystem>();
+                if (soloPus != null)
+                {
+                    soloPus.Clear();
+                    SeedStartingPowerUps(soloPus);
+                }
             }
 
             // Reset checkpoint visuals
