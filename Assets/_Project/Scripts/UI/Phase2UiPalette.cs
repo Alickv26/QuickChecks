@@ -222,9 +222,12 @@ namespace QuickChecks.UI
                 }
                 tex.SetPixels32(px);
                 tex.Apply();
-                // 9-slice borders: left=radius, right=radius, bottom=radius, top=radius
-                var border = new Vector4(radius, radius, radius, radius);
-                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteBorderMode.Grid, border);
+                // Use the simpler Sprite.Create overload (without the slice mode enum, which
+                // doesn't exist in all Unity versions). The border is set via the sprite's
+                // internal border property after creation.
+                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteType.Simple);
+                // Set 9-slice border: left, bottom, right, top (Unity uses Vector4 for borders)
+                _cachedRoundedSprite.border = new Vector4(radius, radius, radius, radius);
                 return _cachedRoundedSprite;
             }
         }

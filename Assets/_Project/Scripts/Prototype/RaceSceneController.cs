@@ -523,6 +523,9 @@ namespace QuickChecks.Prototype
 
             // ----- Power-up pickup notifier (top-center toast, hidden by default) -----
             BuildPowerUpNotifier(canvasGo.transform);
+
+            // --- Power-up inventory UI (tappable slots at bottom-center) ---
+            BuildPowerUpInventoryUI(canvasGo.transform);
         }
 
         /// <summary>Builds the in-race power-up pickup notifier toast (hidden by default).</summary>
@@ -607,9 +610,6 @@ namespace QuickChecks.Prototype
                     Debug.Log("[RaceScene] PowerUpPickupNotifier wired to player kart's PowerUpSystem.");
                 }
             }
-
-            // --- Power-up inventory UI (tappable slots at bottom-center) ---
-            BuildPowerUpInventoryUI(canvasGo.transform);
         }
 
         private UI.PowerUpInventoryUI _powerUpInventoryUI;
