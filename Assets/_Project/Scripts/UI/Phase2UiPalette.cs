@@ -224,7 +224,7 @@ namespace QuickChecks.UI
                 tex.Apply();
                 // 9-slice borders: left=radius, right=radius, bottom=radius, top=radius
                 var border = new Vector4(radius, radius, radius, radius);
-                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteSliceMode.Grid, border);
+                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteBorderMode.Grid, border);
                 return _cachedRoundedSprite;
             }
         }

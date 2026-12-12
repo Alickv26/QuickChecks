@@ -189,7 +189,7 @@ namespace QuickChecks.UI
                     }
                     // Apply rounded corners + shadow for visual polish
                     Phase2UiPalette.ApplyRounded(img);
-                    Phase2UiPalette.AddShadow(slot);
+                    Phase2UiPalette.AddShadow(_slotObjects[i]);
                 }
                 else
                 {

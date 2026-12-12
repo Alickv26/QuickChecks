@@ -18,11 +18,13 @@ namespace QuickChecks.UI
             if (powerUpSystem == null) return;
 
             // Number keys 1-5 → Use slot 0-4
-            if (Input.GetKeyDown(KeyCode.Alpha1)) powerUpSystem.Use(0);
-            else if (Input.GetKeyDown(KeyCode.Alpha2)) powerUpSystem.Use(1);
-            else if (Input.GetKeyDown(KeyCode.Alpha3)) powerUpSystem.Use(2);
-            else if (Input.GetKeyDown(KeyCode.Alpha4)) powerUpSystem.Use(3);
-            else if (Input.GetKeyDown(KeyCode.Alpha5)) powerUpSystem.Use(4);
+            // Use UnityEngine.Input explicitly because there's a QuickChecks.Input namespace
+            // that would otherwise shadow the global Input class.
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha1)) powerUpSystem.Use(0);
+            else if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha2)) powerUpSystem.Use(1);
+            else if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha3)) powerUpSystem.Use(2);
+            else if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha4)) powerUpSystem.Use(3);
+            else if (UnityEngine.Input.GetKeyDown(KeyCode.Alpha5)) powerUpSystem.Use(4);
         }
     }
 }

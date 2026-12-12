@@ -12,6 +12,7 @@ using QuickChecks.Core;
 using QuickChecks.Audio;
 using QuickChecks.Track;
 using QuickChecks.Camera;
+using QuickChecks.UI;
 
 namespace QuickChecks.Prototype
 {
