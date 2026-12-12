@@ -222,12 +222,12 @@ namespace QuickChecks.UI
                 }
                 tex.SetPixels32(px);
                 tex.Apply();
-                // Use the simpler Sprite.Create overload (without the slice mode enum, which
-                // doesn't exist in all Unity versions). The border is set via the sprite's
-                // internal border property after creation.
-                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteType.Simple);
-                // Set 9-slice border: left, bottom, right, top (Unity uses Vector4 for borders)
-                _cachedRoundedSprite.border = new Vector4(radius, radius, radius, radius);
+                // Create the sprite with the simple overload. 9-slice borders can't be set
+                // at runtime via Sprite.border (it's read-only). Instead, we rely on the
+                // Image.Type.Sliced setting in ApplyRounded() — Unity will use the texture
+                // edges as-is. The rounded corners come from the alpha channel of the texture
+                // itself (pixels outside the rounded rect are transparent).
+                _cachedRoundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
                 return _cachedRoundedSprite;
             }
         }
@@ -245,13 +245,14 @@ namespace QuickChecks.UI
         }
 
         /// <summary>
-        /// Applies the rounded sprite to an Image and sets it to 9-slice mode.
-        /// Call this on any Image that should have rounded corners.
+        /// Applies the rounded sprite to an Image. The rounded corners come from the
+        /// texture's alpha channel (pixels outside the rounded rect are transparent),
+        /// not from 9-slicing (Unity's Sprite.border is read-only at runtime).
         /// </summary>
         public static void ApplyRounded(Image img)
         {
             img.sprite = RoundedSprite;
-            img.type = Image.Type.Sliced;
+            img.type = Image.Type.Simple;
             img.fillCenter = true;
         }
     }
